@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="purple_primary">#9A8EFF</color>
+    <color name="purple_primary_dark">#D4CDFF</color>
+    <color name="purple_pastel">#2E2852</color>
+    <color name="lavender_bg">#12101F</color>
+    <color name="lavender_soft">#3B3366</color>
+    <color name="blue_soft">#1D2640</color>
+    <color name="blue_accent">#7DA4FF</color>
+
+    <color name="surface_white">#1B1830</color>
+    <color name="card_grad_start">#242040</color>
+    <color name="card_grad_center">#2B2452</color>
+    <color name="card_grad_end">#1E2747</color>
+    <color name="stroke_soft">#332E59</color>
+
+    <color name="text_primary">#F4F2FF</color>
+    <color name="text_secondary">#C2BDDD</color>
+    <color name="text_muted">#958FB5</color>
+
+    <color name="favorite_active">#FF6B8B</color>
+    <color name="favorite_inactive">#9D97BC</color>
+    <color name="delete_danger">#FF6E85</color>
+    <color name="ad_banner_bg">#18152A</color>
+
+    <!-- Widget Adaptive Colors (Dark) -->
+    <color name="widget_text_primary">#F4F2FF</color>
+    <color name="widget_text_secondary">#C2BDDD</color>
+    <color name="widget_badge_text">#C8BFFF</color>
+    <color name="widget_refresh_tint">#C8BFFF</color>
+</resources>

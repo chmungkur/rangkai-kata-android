@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="purple_primary">#6B5CE7</color>
+    <color name="button_primary">#6B5CE7</color>
+    <color name="button_blue_accent">#5686F5</color>
+    <color name="purple_primary_dark">#5243C2</color>
+    <color name="purple_pastel">#ECE8FF</color>
+    <color name="lavender_bg">#F7F5FF</color>
+    <color name="lavender_soft">#E1DAFF</color>
+    <color name="blue_soft">#EAF2FF</color>
+    <color name="blue_accent">#5686F5</color>
+
+    <color name="surface_white">#FFFFFF</color>
+    <color name="card_grad_start">#FFFFFF</color>
+    <color name="card_grad_center">#F5F1FF</color>
+    <color name="card_grad_end">#EAF1FF</color>
+    <color name="stroke_soft">#E2DBFA</color>
+
+    <color name="text_primary">#1F1D36</color>
+    <color name="text_secondary">#5B577A</color>
+    <color name="text_muted">#8A86A6</color>
+
+    <color name="favorite_active">#E85A79</color>
+    <color name="favorite_inactive">#8A86A6</color>
+    <color name="delete_danger">#D94B64</color>
+    <color name="ad_banner_bg">#F1EEFD</color>
+
+    <!-- Fixed contrast colors for themed quote cards -->
+    <color name="card_text_dark">#1F1D36</color>
+    <color name="card_text_muted_dark">#6E6A8E</color>
+    <color name="card_text_light">#F6F4FF</color>
+    <color name="card_text_muted_light">#C6C0EB</color>
+
+    <!-- Card Theme: Sunset -->
+    <color name="card_sunset_start">#FFF9F4</color>
+    <color name="card_sunset_center">#FFECE5</color>
+    <color name="card_sunset_end">#FFE2ED</color>
+    <color name="card_sunset_stroke">#F6D3DB</color>
+
+    <!-- Card Theme: Ocean -->
+    <color name="card_ocean_start">#F5FCFF</color>
+    <color name="card_ocean_center">#E7F5FF</color>
+    <color name="card_ocean_end">#E5EDFF</color>
+    <color name="card_ocean_stroke">#CDE2FB</color>
+
+    <!-- Card Theme: Midnight -->
+    <color name="card_midnight_start">#231E46</color>
+    <color name="card_midnight_center">#2F2763</color>
+    <color name="card_midnight_end">#1B2B52</color>
+    <color name="card_midnight_stroke">#483E88</color>
+
+    <!-- Widget Adaptive Colors (Light) -->
+    <color name="widget_text_primary">#1F1D36</color>
+    <color name="widget_text_secondary">#5B577A</color>
+    <color name="widget_badge_text">#6B5CE7</color>
+    <color name="widget_refresh_tint">#6B5CE7</color>
+</resources>

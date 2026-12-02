@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Rangkai Kata</string>
+    <string name="app_short_title">Rangkai Kata</string>
+    <string name="app_subtitle">2.000 Pantun, Gombal &amp; Kata Mutiara</string>
+
+    <!-- KONFIGURASI GOOGLE ADMOB (GUNAKAN TEST ID SAAT PENGEMBANGAN) -->
+    <string name="admob_app_id">ca-app-pub-3940256099942544~3347511713</string>
+    <string name="admob_banner_unit_id">ca-app-pub-3940256099942544/9214589741</string>
+
+    <!-- Menu Bottom Navigation -->
+    <string name="nav_home">Beranda</string>
+    <string name="nav_favorite">Favorit</string>
+    <string name="nav_my_quotes">Karya</string>
+    <string name="nav_about">Tentang</string>
+
+    <!-- Kategori -->
+    <string name="cat_all">Semua</string>
+    <string name="cat_pantun">Pantun</string>
+    <string name="cat_gombal">Gombal</string>
+    <string name="cat_kata_mutiara">Kata Mutiara</string>
+    <string name="cat_kata_bijak">Kata Bijak</string>
+
+    <!-- Label Halaman Beranda -->
+    <string name="home_page_title">Inspirasi Hari Ini</string>
+    <string name="counter_format">%1$d / %2$d</string>
+    <string name="btn_prev">Sebelumnya</string>
+    <string name="btn_copy">Salin</string>
+    <string name="btn_share">Bagikan</string>
+    <string name="btn_next">Berikutnya</string>
+    <string name="cd_app_logo">Ikon Aplikasi</string>
+    <string name="cd_favorite_toggle">Simpan atau hapus dari favorit</string>
+    <string name="cd_search_browse">Cari dan jelajahi semua teks</string>
+    <string name="cd_appearance">Pengaturan tampilan dan tema</string>
+    <string name="hint_swipe_card">Geser kanan/kiri untuk pindah • Ketuk 2x untuk favorit</string>
+
+    <!-- Pencarian & Daftar -->
+    <string name="search_title">Cari &amp; Jelajahi Koleksi</string>
+    <string name="search_hint">Cari kata (misal: kopi, rindu, semangat)…</string>
+    <string name="search_count_format">Menampilkan %d teks</string>
+    <string name="search_custom_filter">Karya Saya</string>
+    <string name="search_custom_badge">Karya • %s</string>
+    <string name="tag_rindu">Rindu</string>
+    <string name="tag_cinta">Cinta</string>
+    <string name="tag_semangat">Semangat</string>
+    <string name="tag_sahabat">Sahabat</string>
+    <string name="tag_sabar">Sabar</string>
+    <string name="tag_senyum">Senyum</string>
+    <string name="tag_pagi">Pagi</string>
+    <string name="tag_doa">Doa</string>
+    <string name="tag_kopi">Kopi</string>
+    <string name="search_empty_title">Tidak Ditemukan</string>
+    <string name="search_empty_desc">Coba kata kunci lain atau ubah filter kategori.</string>
+
+    <!-- Pengaturan Tampilan -->
+    <string name="appearance_title">Tampilan &amp; Kenyamanan</string>
+    <string name="appearance_theme_label">Tema Aplikasi</string>
+    <string name="theme_system">Ikuti Sistem</string>
+    <string name="theme_light">Terang</string>
+    <string name="theme_dark">Gelap</string>
+    <string name="appearance_card_label">Warna Kartu</string>
+    <string name="card_theme_lavender">Lavender</string>
+    <string name="card_theme_sunset">Senja</string>
+    <string name="card_theme_ocean">Samudra</string>
+    <string name="card_theme_midnight">Malam</string>
+    <string name="appearance_text_size_label">Ukuran Teks Kutipan</string>
+    <string name="text_size_small">Kecil</string>
+    <string name="text_size_medium">Sedang</string>
+    <string name="text_size_large">Besar</string>
+
+    <!-- Opsi Bagikan & Pratinjau Gambar -->
+    <string name="share_option_title">Pilih Format Bagikan</string>
+    <string name="share_option_text">Bagikan sebagai Teks</string>
+    <string name="share_option_text_desc">Cocok untuk chat WhatsApp atau catatan</string>
+    <string name="share_option_image">Bagikan sebagai Gambar Kartu</string>
+    <string name="share_option_image_desc">Pratinjau &amp; kirim kartu estetik ke Story WA/IG</string>
+    <string name="preview_image_title">Pratinjau Kartu Gambar</string>
+    <string name="preview_image_subtitle">Atur ukuran, warna kartu, dan nama penulis sebelum dibagikan</string>
+    <string name="ratio_post_4_5">Post (4:5)</string>
+    <string name="ratio_story_9_16">Story WA/IG (9:16)</string>
+    <string name="preview_author_hint">Nama penulis / watermark (opsional)</string>
+    <string name="btn_share_now">Bagikan</string>
+    <string name="btn_save_gallery">Simpan Galeri</string>
+    <string name="msg_saved_gallery">Gambar kartu disimpan ke Galeri (Pictures/Rangkai Kata)</string>
+    <string name="msg_save_gallery_error">Gagal menyimpan gambar ke Galeri.</string>
+    <string name="msg_storage_permission_required">Izinkan akses penyimpanan lalu ketuk Simpan Galeri lagi.</string>
+    <string name="msg_share_image_error">Gagal membuat gambar kartu. Coba lagi.</string>
+
+    <!-- Label Halaman Favorit -->
+    <string name="favorite_page_title">Koleksi Favorit</string>
+    <string name="favorite_subtitle">Tersimpan secara lokal dan dapat dibuka kapan saja tanpa internet</string>
+    <string name="favorite_count_format">%d teks tersimpan</string>
+    <string name="favorite_search_hint">Cari di daftar favorit…</string>
+    <string name="empty_favorite_title">Belum Ada Favorit</string>
+    <string name="empty_favorite_desc">Ketuk ikon hati atau ketuk 2x kartu di Beranda untuk menyimpan kutipan favoritmu di sini.</string>
+    <string name="empty_favorite_filter_desc">Belum ada teks favorit di kategori ini.</string>
+    <string name="empty_favorite_search_desc">Tidak ada teks favorit yang cocok dengan kata kunci tersebut.</string>
+    <string name="cd_delete_favorite">Hapus dari favorit</string>
+    <string name="cd_clear_all_favorites">Hapus semua favorit</string>
+    <string name="dialog_clear_all_title">Hapus Semua Favorit?</string>
+    <string name="dialog_clear_all_message">Semua teks yang sudah kamu simpan di daftar favorit akan dihapus dari perangkat.</string>
+    <string name="btn_delete_all">Hapus Semua</string>
+    <string name="btn_cancel">Batal</string>
+    <string name="msg_cleared_favorites">Semua favorit berhasil dihapus</string>
+
+    <!-- Label Halaman Karya Saya -->
+    <string name="my_quotes_title">Karya Saya</string>
+    <string name="my_quotes_count_format">%d karya tersimpan</string>
+    <string name="my_quotes_search_hint">Cari di karya saya…</string>
+    <string name="btn_add_my_quote">Tulis Karya</string>
+    <string name="empty_my_quotes_title">Belum Ada Karya Sendiri</string>
+    <string name="empty_my_quotes_desc">Tulis pantun, gombal sopan, atau kata mutiara versimu sendiri. Semua tersimpan aman secara offline di perangkat ini.</string>
+    <string name="empty_my_quotes_filter_desc">Belum ada karya di kategori ini.</string>
+    <string name="empty_my_quotes_search_desc">Tidak ada karya yang cocok dengan kata kunci tersebut.</string>
+    <string name="dialog_add_quote_title">Tulis Karya Baru</string>
+    <string name="dialog_edit_quote_title">Edit Karya</string>
+    <string name="hint_quote_category">Pilih Kategori</string>
+    <string name="hint_quote_body">Tulis pantun atau kata mutiaramu di sini…</string>
+    <string name="btn_save">Simpan</string>
+    <string name="msg_quote_empty_error">Teks karya tidak boleh kosong.</string>
+    <string name="msg_my_quote_saved">Karya berhasil disimpan</string>
+    <string name="msg_my_quote_deleted">Karya dihapus</string>
+    <string name="msg_my_quote_restored">Karya dikembalikan</string>
+    <string name="msg_favorite_restored">Favorit dikembalikan</string>
+    <string name="btn_undo">Urungkan</string>
+    <string name="cd_edit_quote">Edit karya</string>
+    <string name="cd_delete_quote">Hapus karya</string>
+
+    <!-- Label Halaman Tentang Aplikasi & Pengingat -->
+    <string name="about_page_title">Tentang Aplikasi</string>
+    <string name="about_version">Versi %1$s • 100%% Offline</string>
+    <string name="about_stats_format">Total %d teks inspiratif tersedia 100%% offline</string>
+    <string name="about_description">Rangkai Kata adalah aplikasi ringan berbahasa Indonesia yang berisi 2.000 koleksi teks pilihan: Pantun, Gombal sopan, Kata Mutiara, dan Kata Bijak.</string>
+    <string name="about_features_title">Keunggulan Aplikasi</string>
+    <string name="about_features_body">• Seluruh 2.000 teks tersedia langsung tanpa koneksi internet.\n• Sistem pengacakan cerdas dengan riwayat Sebelumnya &amp; Berikutnya.\n• Pencarian kata kunci instan &amp; filter favorit per kategori.\n• Tulis karya sendiri &amp; bagikan sebagai gambar kartu estetik.\n• Mode Gelap, pilihan warna kartu, pengingat harian, dan Widget Beranda.</string>
+    <string name="about_reminder_title">Pengingat Kutipan Harian</string>
+    <string name="about_reminder_desc">Terima 1 pantun atau kata mutiara penyemangat setiap hari sesuai jam yang kamu pilih secara offline.</string>
+    <string name="switch_daily_reminder">Aktifkan Notifikasi Harian (08:00)</string>
+    <string name="switch_daily_reminder_format">Aktifkan Notifikasi Harian (%1$s)</string>
+    <string name="btn_pick_reminder_time">Atur Jam Pengingat (%1$s)</string>
+    <string name="msg_reminder_enabled">Pengingat kutipan harian pukul 08:00 diaktifkan</string>
+    <string name="msg_reminder_enabled_time">Pengingat kutipan harian pukul %1$s diaktifkan</string>
+    <string name="msg_reminder_time_updated">Jam pengingat diatur ke pukul %1$s</string>
+    <string name="msg_reminder_disabled">Pengingat kutipan harian dimatikan</string>
+    <string name="msg_notification_permission_denied">Izin notifikasi diperlukan agar pengingat harian bisa tampil.</string>
+    <string name="notif_channel_name">Kutipan Harian</string>
+    <string name="notif_channel_desc">Pengingat harian pantun dan kata mutiara offline</string>
+    <string name="notif_daily_title">Inspirasi Hari Ini</string>
+    <string name="about_backup_title">Cadangkan &amp; Pulihkan Data</string>
+    <string name="about_backup_desc">Simpan cadangan daftar Favorit dan Karya Saya ke file perangkat agar aman saat ganti HP atau install ulang.</string>
+    <string name="btn_export_backup">Ekspor Cadangan</string>
+    <string name="btn_import_backup">Impor Cadangan</string>
+    <string name="msg_backup_exported">Cadangan Favorit &amp; Karya Saya berhasil disimpan</string>
+    <string name="msg_backup_export_error">Gagal menyimpan file cadangan. Coba lagi.</string>
+    <string name="msg_backup_imported">Berhasil memulihkan %1$d favorit dan %2$d karya</string>
+    <string name="msg_backup_import_nothing">Semua data dari file cadangan sudah ada di perangkat ini.</string>
+    <string name="msg_backup_import_invalid">File cadangan tidak valid atau rusak.</string>
+    <string name="about_privacy_title">Privasi &amp; Penyimpanan</string>
+    <string name="about_privacy_body">Daftar favorit, karya sendiri, dan preferensi tampilan disimpan sepenuhnya di perangkat Anda melalui SharedPreferences. Tidak ada akun login dan tidak ada pengumpulan data pribadi.</string>
+    <string name="about_actions_title">Dukungan &amp; Kebijakan</string>
+    <string name="btn_share_app">Bagikan Aplikasi</string>
+    <string name="btn_rate_app">Beri Rating di Play Store</string>
+    <string name="btn_privacy_policy">Kebijakan Privasi</string>
+    <string name="btn_ad_privacy_options">Preferensi Privasi Iklan</string>
+    <string name="share_app_text">Yuk baca 2.000 pantun, gombal sopan, dan kata mutiara 100%% offline di aplikasi %1$s!\nhttps://play.google.com/store/apps/details?id=%2$s</string>
+    <string name="privacy_policy_title">Kebijakan Privasi</string>
+    <string name="privacy_policy_content">1. Data Lokal: Aplikasi ini tidak memerlukan login akun. Daftar favorit, karya tulis pribadi, dan pengaturan tema/ukuran teks hanya disimpan secara lokal di perangkat Anda.\n\n2. Konten Offline: Seluruh 2.000 koleksi pantun, gombal, dan kata mutiara tersimpan di dalam aplikasi tanpa membutuhkan koneksi internet.\n\n3. Iklan Google AdMob: Jika perangkat terhubung internet, aplikasi menggunakan Google AdMob untuk menampilkan banner iklan serta User Messaging Platform (UMP) untuk mengelola persetujuan iklan sesuai regulasi yang berlaku.</string>
+    <string name="btn_close">Tutup</string>
+    <string name="msg_open_store_failed">Tidak dapat membuka halaman Play Store.</string>
+
+    <!-- Widget Layar Utama -->
+    <string name="widget_description">Menampilkan kutipan pantun atau kata mutiara harian secara offline di layar utama.</string>
+    <string name="widget_header">Kutipan Hari Ini</string>
+    <string name="cd_widget_refresh">Ganti kutipan di widget</string>
+
+    <!-- Notifikasi & Sharesheet -->
+    <string name="msg_copied">Teks berhasil disalin ke papan klip</string>
+    <string name="msg_added_favorite">Ditambahkan ke daftar favorit</string>
+    <string name="msg_removed_favorite">Dihapus dari daftar favorit</string>
+    <string name="msg_share_chooser">Bagikan teks melalui</string>
+    <string name="msg_share_image_chooser">Bagikan gambar kartu melalui</string>
+    <string name="share_clip_label">Kutipan Pantun &amp; Kata Mutiara</string>
+
+    <string name="nav_tampil">Tampil</string>
+    <string name="tampil_page_title">Jelajahi Semua Kutipan</string>
+    <string name="tampil_search_hint">Cari pantun, gombal, atau kata-kata...</string>
+    <string name="tampil_count_format">%d teks tersedia</string>
+    <string name="tampil_empty_title">Tidak Ada Kutipan</string>
+    <string name="tampil_empty_desc">Belum ada kutipan yang dapat ditampilkan.</string>
+    <string name="tampil_empty_filter_desc">Belum ada kutipan dalam kategori ini.</string>
+    <string name="tampil_empty_search_desc">Tidak ditemukan kutipan yang sesuai dengan pencarian.</string>
+
+    <string name="admob_native_unit_id">ca-app-pub-3940256099942544/2247696110</string>
+    <string name="ad_label">Iklan</string>
+    <string name="tampil_daily_title">Kata-Kata Hari Ini</string>
+</resources>

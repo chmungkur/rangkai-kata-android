@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.App.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/lavender_bg</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+        <item name="postSplashScreenTheme">@style/Theme.KumpulanPantunOffline</item>
+    </style>
+
+    <style name="Theme.KumpulanPantunOffline" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="fontFamily">@font/plus_jakarta_sans</item>
+        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
+        <item name="colorPrimary">@color/purple_primary</item>
+        <item name="colorOnPrimary">@color/card_text_dark</item>
+        <item name="colorPrimaryContainer">@color/purple_pastel</item>
+        <item name="colorOnPrimaryContainer">@color/text_primary</item>
+        <item name="colorSecondary">@color/blue_accent</item>
+        <item name="colorSurface">@color/surface_white</item>
+        <item name="colorSurfaceContainerHigh">@color/surface_white</item>
+        <item name="android:colorBackground">@color/lavender_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

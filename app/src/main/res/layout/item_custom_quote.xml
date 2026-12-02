@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginVertical="6dp"
+    app:cardBackgroundColor="@color/surface_white"
+    app:cardCornerRadius="18dp"
+    app:cardElevation="2dp"
+    app:strokeColor="@color/stroke_soft"
+    app:strokeWidth="1dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvCustomCategory"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_header_badge"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="4dp"
+                android:textColor="@color/purple_primary"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                tools:text="Pantun" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <ImageButton
+                android:id="@+id/btnCustomEdit"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/cd_edit_quote"
+                android:padding="8dp"
+                android:src="@drawable/ic_edit"
+                app:tint="@color/purple_primary" />
+
+            <ImageButton
+                android:id="@+id/btnCustomDelete"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/cd_delete_quote"
+                android:padding="8dp"
+                android:src="@drawable/ic_delete"
+                app:tint="@color/delete_danger" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvCustomText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:lineSpacingExtra="5dp"
+            android:textColor="@color/text_primary"
+            android:textSize="15sp"
+            tools:text="Pagi cerah minum kopi hangat,\nSenyum manis bikin semangat." />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="end"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCustomCopy"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="40dp"
+                android:paddingHorizontal="14dp"
+                android:text="@string/btn_copy"
+                android:textAllCaps="false"
+                android:textColor="@color/purple_primary"
+                android:textSize="12sp"
+                app:cornerRadius="12dp"
+                app:icon="@drawable/ic_copy"
+                app:iconPadding="6dp"
+                app:iconSize="16dp"
+                app:iconTint="@color/purple_primary"
+                app:strokeColor="@color/lavender_soft" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCustomShare"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:minHeight="40dp"
+                android:paddingHorizontal="14dp"
+                android:text="@string/btn_share"
+                android:textAllCaps="false"
+                android:textColor="@color/purple_primary_dark"
+                android:textSize="12sp"
+                app:backgroundTint="@color/purple_pastel"
+                app:cornerRadius="12dp"
+                app:icon="@drawable/ic_share"
+                app:iconPadding="6dp"
+                app:iconSize="16dp"
+                app:iconTint="@color/purple_primary_dark" />
+        </LinearLayout>
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

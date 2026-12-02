@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- AdMob Production IDs: khusus Release -->
+    <string name="admob_app_id">ca-app-pub-4431273557001325~4077409907</string>
+    <string name="admob_banner_unit_id">ca-app-pub-4431273557001325/2381184854</string>
+    <string name="admob_native_unit_id">ca-app-pub-4431273557001325/6453833797</string>
+</resources>
