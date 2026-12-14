@@ -23,6 +23,12 @@ android {
     }
 
     signingConfigs {
+        create("debugConfig") {
+            storeFile = file("${rootDir}/debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
         create("release") {
             if (releaseStoreFilePath != null &&
                 releaseStorePassword != null &&
@@ -57,7 +63,7 @@ android {
 
         debug {
             applicationIdSuffix = ".test"
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("debugConfig")
             isMinifyEnabled = false
         }
     }
