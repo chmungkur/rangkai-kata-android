@@ -22,7 +22,9 @@ class FavoriteAdapter(
     fun updateTextSizeSp(newSizeSp: Float) {
         if (textSizeSp != newSizeSp) {
             textSizeSp = newSizeSp
-            notifyDataSetChanged()
+            if (itemCount > 0) {
+                notifyItemRangeChanged(0, itemCount)
+            }
         }
     }
 

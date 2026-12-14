@@ -20,10 +20,15 @@ class CustomQuoteManager(context: Context) {
     fun addQuote(category: CategoryType, text: String) {
         val current = loadQuotes().toMutableList()
         val now = System.currentTimeMillis()
+        var uniqueId = now
+        val existingIds = current.map { it.id }.toSet()
+        while (existingIds.contains(uniqueId)) {
+            uniqueId++
+        }
         current.add(
             0,
             CustomQuote(
-                id = now,
+                id = uniqueId,
                 category = category,
                 text = text.trim(),
                 updatedAt = now

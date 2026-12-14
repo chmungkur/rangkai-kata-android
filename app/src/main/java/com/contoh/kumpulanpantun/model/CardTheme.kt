@@ -6,7 +6,7 @@ import com.contoh.kumpulanpantun.R
 
 enum class CardTheme(
     val displayName: String,
-    @DrawableRes val backgroundRes: Int,
+    @param:DrawableRes val backgroundRes: Int,
     val usesFixedColors: Boolean,
     val usesDarkText: Boolean,
     val startColor: Int,

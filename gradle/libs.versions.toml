@@ -1,5 +1,5 @@
 [versions]
-agp = "9.5.1"
+agp = "9.1.1"
 core = "1.19.1"
 coreSplashscreen = "1.2.0"
 appcompat = "1.8.0"
@@ -10,6 +10,7 @@ fragment = "1.9.1"
 recyclerview = "1.4.0"
 playServicesAds = "25.5.0"
 ump = "4.0.0"
+junit = "4.13.2"
 
 [libraries]
 androidx-core = { group = "androidx.core", name = "core", version.ref = "core" }
@@ -22,6 +23,7 @@ androidx-fragment = { group = "androidx.fragment", name = "fragment", version.re
 androidx-recyclerview = { group = "androidx.recyclerview", name = "recyclerview", version.ref = "recyclerview" }
 play-services-ads = { group = "com.google.android.gms", name = "play-services-ads", version.ref = "playServicesAds" }
 user-messaging-platform = { group = "com.google.android.ump", name = "user-messaging-platform", version.ref = "ump" }
+junit = { group = "junit", name = "junit", version.ref = "junit" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

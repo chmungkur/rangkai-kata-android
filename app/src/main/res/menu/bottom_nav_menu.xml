@@ -6,11 +6,6 @@
         android:title="@string/nav_home" />
 
     <item
-        android:id="@+id/nav_tampil"
-        android:icon="@drawable/ic_search"
-        android:title="@string/nav_tampil" />
-
-    <item
         android:id="@+id/nav_favorite"
         android:icon="@drawable/ic_favorite_filled"
         android:title="@string/nav_favorite" />

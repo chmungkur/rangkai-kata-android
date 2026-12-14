@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@color/lavender_bg"
+    android:clipToPadding="false"
     android:scrollbars="none">
 
     <LinearLayout
@@ -24,6 +26,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
+            android:letterSpacing="-0.01"
             android:text="@string/preview_image_title"
             android:textColor="@color/text_primary"
             android:textSize="18sp"
@@ -32,7 +35,8 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
+            android:layout_marginTop="3dp"
+            android:lineSpacingMultiplier="1.25"
             android:text="@string/preview_image_subtitle"
             android:textColor="@color/text_secondary"
             android:textSize="12sp" />
@@ -49,7 +53,7 @@
             <ImageView
                 android:id="@+id/ivPreviewCard"
                 android:layout_width="match_parent"
-                android:layout_height="260dp"
+                android:layout_height="280dp"
                 android:adjustViewBounds="true"
                 android:contentDescription="@string/preview_image_title"
                 android:scaleType="fitCenter" />
@@ -65,13 +69,19 @@
             <TextView
                 android:id="@+id/btnRatioPost"
                 android:layout_width="0dp"
-                android:layout_height="38dp"
+                android:layout_height="wrap_content"
                 android:layout_marginEnd="5dp"
                 android:layout_weight="1"
                 android:background="@drawable/bg_category_active"
                 android:clickable="true"
+                android:ellipsize="end"
                 android:focusable="true"
                 android:gravity="center"
+                android:letterSpacing="0.01"
+                android:maxLines="2"
+                android:minHeight="48dp"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="10dp"
                 android:text="@string/ratio_post_4_5"
                 android:textColor="@color/card_text_light"
                 android:textSize="12sp"
@@ -80,23 +90,283 @@
             <TextView
                 android:id="@+id/btnRatioStory"
                 android:layout_width="0dp"
-                android:layout_height="38dp"
+                android:layout_height="wrap_content"
                 android:layout_marginStart="5dp"
                 android:layout_weight="1"
                 android:background="@drawable/bg_category_inactive"
                 android:clickable="true"
+                android:ellipsize="end"
                 android:focusable="true"
                 android:gravity="center"
+                android:letterSpacing="0.01"
+                android:maxLines="2"
+                android:minHeight="48dp"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="10dp"
                 android:text="@string/ratio_story_9_16"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:letterSpacing="0.01"
+            android:text="@string/studio_style_label"
+            android:textColor="@color/text_primary"
+            android:textSize="12.5sp"
+            android:textStyle="bold" />
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/btnStyleRomantic"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_category_inactive"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:minHeight="48dp"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="10dp"
+                    android:text="@string/studio_style_romantic"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btnStyleClassic"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_category_inactive"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:minHeight="48dp"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="10dp"
+                    android:text="@string/studio_style_classic"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btnStyleElegant"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_category_active"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:minHeight="48dp"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="10dp"
+                    android:text="@string/studio_style_elegant"
+                    android:textColor="@color/card_text_light"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btnStyleMinimalist"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_category_inactive"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:minHeight="48dp"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="10dp"
+                    android:text="@string/studio_style_minimalist"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btnStyleArtistic"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_category_inactive"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:minHeight="48dp"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="10dp"
+                    android:text="@string/studio_style_artistic"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </HorizontalScrollView>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:letterSpacing="0.01"
+            android:text="@string/studio_effects_label"
+            android:textColor="@color/text_primary"
+            android:textSize="12.5sp"
+            android:textStyle="bold" />
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/btnEffectGlow"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_category_active"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:minHeight="48dp"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="10dp"
+                    android:text="@string/studio_effect_glow"
+                    android:textColor="@color/card_text_light"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btnEffectFrame"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_category_active"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:minHeight="48dp"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="10dp"
+                    android:text="@string/studio_effect_frame"
+                    android:textColor="@color/card_text_light"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btnEffectTexture"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_category_active"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:minHeight="48dp"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="10dp"
+                    android:text="@string/studio_effect_texture"
+                    android:textColor="@color/card_text_light"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btnEffectOrnament"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_category_active"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:minHeight="48dp"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="10dp"
+                    android:text="@string/studio_effect_ornament"
+                    android:textColor="@color/card_text_light"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btnEffectTextDepth"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_category_active"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:minHeight="48dp"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="10dp"
+                    android:text="@string/studio_effect_text_depth"
+                    android:textColor="@color/card_text_light"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </HorizontalScrollView>
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/studio_intensity_label"
+                android:textColor="@color/text_primary"
+                android:textSize="12.5sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvIntensityValue"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/purple_primary"
+                android:textSize="12.5sp"
+                android:textStyle="bold"
+                tools:text="65%" />
+        </LinearLayout>
+
+        <com.google.android.material.slider.Slider
+            android:id="@+id/sliderEffectIntensity"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:contentDescription="@string/studio_intensity_label"
+            android:stepSize="5"
+            android:value="65"
+            android:valueFrom="0"
+            android:valueTo="100"
+            app:labelBehavior="gone"
+            app:thumbColor="@color/purple_primary"
+            app:trackColorActive="@color/purple_primary"
+            app:trackColorInactive="@color/lavender_soft" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
             android:gravity="center"
             android:orientation="horizontal">
 
@@ -110,7 +380,9 @@
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
+                android:minHeight="48dp"
                 android:orientation="vertical"
+                android:paddingHorizontal="4dp"
                 android:paddingVertical="8dp">
 
                 <View
@@ -123,6 +395,8 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
                     android:text="@string/card_theme_lavender"
                     android:textColor="@color/card_text_light"
                     android:textSize="11sp"
@@ -139,7 +413,9 @@
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
+                android:minHeight="48dp"
                 android:orientation="vertical"
+                android:paddingHorizontal="4dp"
                 android:paddingVertical="8dp">
 
                 <View
@@ -152,6 +428,8 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
                     android:text="@string/card_theme_sunset"
                     android:textColor="@color/text_secondary"
                     android:textSize="11sp"
@@ -168,7 +446,9 @@
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
+                android:minHeight="48dp"
                 android:orientation="vertical"
+                android:paddingHorizontal="4dp"
                 android:paddingVertical="8dp">
 
                 <View
@@ -181,6 +461,8 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
                     android:text="@string/card_theme_ocean"
                     android:textColor="@color/text_secondary"
                     android:textSize="11sp"
@@ -197,7 +479,9 @@
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
+                android:minHeight="48dp"
                 android:orientation="vertical"
+                android:paddingHorizontal="4dp"
                 android:paddingVertical="8dp">
 
                 <View
@@ -210,6 +494,8 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
                     android:text="@string/card_theme_midnight"
                     android:textColor="@color/text_secondary"
                     android:textSize="11sp"
@@ -257,15 +543,18 @@
                 android:id="@+id/btnSaveImageGallery"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="0dp"
-                android:layout_height="48dp"
+                android:layout_height="wrap_content"
                 android:layout_marginEnd="5dp"
                 android:layout_weight="1"
+                android:ellipsize="end"
                 android:gravity="center"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
-                android:maxLines="1"
+                android:letterSpacing="0.01"
+                android:maxLines="2"
+                android:minHeight="48dp"
                 android:paddingHorizontal="10dp"
-                android:singleLine="true"
+                android:paddingVertical="10dp"
                 android:text="@string/btn_save_gallery"
                 android:textAllCaps="false"
                 android:textColor="@color/purple_primary"
@@ -284,15 +573,18 @@
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnShareImageNow"
                 android:layout_width="0dp"
-                android:layout_height="48dp"
+                android:layout_height="wrap_content"
                 android:layout_marginStart="5dp"
                 android:layout_weight="1"
+                android:ellipsize="end"
                 android:gravity="center"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
-                android:maxLines="1"
+                android:letterSpacing="0.01"
+                android:maxLines="2"
+                android:minHeight="48dp"
                 android:paddingHorizontal="10dp"
-                android:singleLine="true"
+                android:paddingVertical="10dp"
                 android:text="@string/btn_share_now"
                 android:textAllCaps="false"
                 android:textColor="@color/card_text_light"

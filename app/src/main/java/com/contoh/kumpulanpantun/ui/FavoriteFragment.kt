@@ -1,10 +1,13 @@
 package com.contoh.kumpulanpantun.ui
 
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
@@ -30,6 +33,9 @@ class FavoriteFragment : Fragment() {
     private lateinit var favoriteAdapter: FavoriteAdapter
     private var selectedFilter: CategoryType? = null
     private var currentQuery: String = ""
+    private val searchHandler = Handler(Looper.getMainLooper())
+    private var pendingSearchRunnable: Runnable? = null
+    private var activeDialog: AlertDialog? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -58,6 +64,11 @@ class FavoriteFragment : Fragment() {
     }
 
     override fun onDestroyView() {
+        pendingSearchRunnable?.let { searchHandler.removeCallbacks(it) }
+        pendingSearchRunnable = null
+        activeDialog?.dismiss()
+        activeDialog = null
+        binding.rvFavorites.adapter = null
         super.onDestroyView()
         _binding = null
     }
@@ -97,8 +108,15 @@ class FavoriteFragment : Fragment() {
 
     private fun setupSearchInput() {
         binding.etFavoriteSearch.doAfterTextChanged { editable ->
-            currentQuery = editable?.toString()?.trim().orEmpty()
-            refreshFavorites()
+            val nextQuery = editable?.toString()?.trim().orEmpty()
+            pendingSearchRunnable?.let { searchHandler.removeCallbacks(it) }
+            val runnable = Runnable {
+                if (_binding == null) return@Runnable
+                currentQuery = nextQuery
+                refreshFavorites()
+            }
+            pendingSearchRunnable = runnable
+            searchHandler.postDelayed(runnable, 150L)
         }
     }
 
@@ -142,22 +160,32 @@ class FavoriteFragment : Fragment() {
 
     private fun setupClearAllButton() {
         binding.btnClearAllFavorites.setOnClickListener {
-            MaterialAlertDialogBuilder(requireContext())
+            activeDialog?.dismiss()
+            val dialog = MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.dialog_clear_all_title)
                 .setMessage(R.string.dialog_clear_all_message)
                 .setNegativeButton(R.string.btn_cancel, null)
                 .setPositiveButton(R.string.btn_delete_all) { _, _ ->
+                    if (_binding == null) return@setPositiveButton
                     favoriteManager.clearAllFavorites()
                     refreshFavorites()
+                    val anchor = activity?.findViewById<View>(R.id.bottomNavigation)
                     Snackbar.make(
                         binding.root,
                         R.string.msg_cleared_favorites,
                         Snackbar.LENGTH_SHORT
                     ).apply {
-                        anchorView = activity?.findViewById(R.id.bottomNavigation)
+                        if (anchor != null && anchor.isAttachedToWindow) {
+                            anchorView = anchor
+                        }
                     }.show()
                 }
-                .show()
+                .create()
+            dialog.setOnDismissListener {
+                if (activeDialog === dialog) activeDialog = null
+            }
+            activeDialog = dialog
+            dialog.show()
         }
     }
 

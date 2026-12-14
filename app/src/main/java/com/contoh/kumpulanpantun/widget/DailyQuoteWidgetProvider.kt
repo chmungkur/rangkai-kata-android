@@ -28,8 +28,13 @@ class DailyQuoteWidgetProvider : AppWidgetProvider() {
         super.onReceive(context, intent)
         if (intent.action == ACTION_REFRESH_QUOTE) {
             val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            val nextOffset = prefs.getInt(KEY_OFFSET, 0) + 1
-            prefs.edit().putInt(KEY_OFFSET, nextOffset).apply()
+            val todaySeed = currentDaySeed()
+            val savedSeed = prefs.getInt(KEY_DAY_SEED, -1)
+            val currentOffset = if (savedSeed == todaySeed) prefs.getInt(KEY_OFFSET, 0) else 0
+            prefs.edit()
+                .putInt(KEY_DAY_SEED, todaySeed)
+                .putInt(KEY_OFFSET, currentOffset + 1)
+                .apply()
 
             val manager = AppWidgetManager.getInstance(context)
             val componentName = ComponentName(context, DailyQuoteWidgetProvider::class.java)
@@ -44,6 +49,12 @@ class DailyQuoteWidgetProvider : AppWidgetProvider() {
         private const val ACTION_REFRESH_QUOTE = "com.gplonly.rangkaikata.widget.ACTION_REFRESH_QUOTE"
         private const val PREFS_NAME = "kumpulan_pantun_widget_prefs"
         private const val KEY_OFFSET = "widget_quote_offset"
+        private const val KEY_DAY_SEED = "widget_day_seed"
+
+        private fun currentDaySeed(): Int {
+            val cal = java.util.Calendar.getInstance()
+            return cal.get(java.util.Calendar.YEAR) * 366 + cal.get(java.util.Calendar.DAY_OF_YEAR)
+        }
 
         fun updateAppWidget(
             context: Context,
@@ -51,7 +62,17 @@ class DailyQuoteWidgetProvider : AppWidgetProvider() {
             appWidgetId: Int
         ) {
             val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            val offset = prefs.getInt(KEY_OFFSET, 0)
+            val todaySeed = currentDaySeed()
+            val savedSeed = prefs.getInt(KEY_DAY_SEED, -1)
+            val offset = if (savedSeed == todaySeed) {
+                prefs.getInt(KEY_OFFSET, 0)
+            } else {
+                prefs.edit()
+                    .putInt(KEY_DAY_SEED, todaySeed)
+                    .putInt(KEY_OFFSET, 0)
+                    .apply()
+                0
+            }
             val dailyQuote = ContentRepository.getDailyQuoteItem(offset)
 
             val views = RemoteViews(context.packageName, R.layout.widget_daily_quote).apply {
@@ -76,6 +97,7 @@ class DailyQuoteWidgetProvider : AppWidgetProvider() {
 
             val refreshIntent = Intent(context, DailyQuoteWidgetProvider::class.java).apply {
                 action = ACTION_REFRESH_QUOTE
+                setPackage(context.packageName)
             }
             val refreshPendingIntent = PendingIntent.getBroadcast(
                 context,

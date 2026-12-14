@@ -27,5 +27,4 @@
     <color name="widget_text_primary">#F4F2FF</color>
     <color name="widget_text_secondary">#C2BDDD</color>
     <color name="widget_badge_text">#C8BFFF</color>
-    <color name="widget_refresh_tint">#C8BFFF</color>
 </resources>

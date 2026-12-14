@@ -1,0 +1,12 @@
+androidx.activity
+androidx.appcompat
+androidx.collection
+androidx.concurrent
+androidx.constraintlayout
+androidx.coordinatorlayout
+androidx.core
+androidx.customview
+androidx.datastore
+androidx.dynamicanimation
+androidx.emoji2
+androidx.fragment

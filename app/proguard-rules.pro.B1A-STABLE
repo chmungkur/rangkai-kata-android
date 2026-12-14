@@ -1,0 +1,48 @@
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
+
+# TEMPORARY DIAGNOSTIC: preserve AndroidX and Google dependency classes
+
+-keep,allowoptimization class com.google.android.gms.** { *; }
+-keep,allowoptimization class com.google.android.ump.** { *; }
+
+# TEST GROUP A ANDROIDX
+
+# TEST GROUP B ANDROIDX
+-keep,allowoptimization class androidx.graphics.** { *; }
+-keep,allowoptimization class androidx.lifecycle.** { *; }
+-keep,allowoptimization class androidx.loader.** { *; }
+-keep,allowoptimization class androidx.navigationevent.** { *; }
+-keep,allowoptimization class androidx.recyclerview.** { *; }
+-keep,allowoptimization class androidx.savedstate.** { *; }
+-keep,allowoptimization class androidx.tracing.** { *; }
+-keep,allowoptimization class androidx.transition.** { *; }
+-keep,allowoptimization class androidx.viewpager2.** { *; }
+-keep,allowoptimization class androidx.webkit.** { *; }
+-keep,allowoptimization class androidx.work.** { *; }
+
+# TEST ANDROIDX GROUP B1
+-keep,allowoptimization class androidx.graphics.** { *; }
+-keep,allowoptimization class androidx.lifecycle.** { *; }
+-keep,allowoptimization class androidx.loader.** { *; }
+-keep,allowoptimization class androidx.navigationevent.** { *; }
+-keep,allowoptimization class androidx.recyclerview.** { *; }
+-keep,allowoptimization class androidx.savedstate.** { *; }
+
+# TEST ANDROIDX GROUP B1
+-keep,allowoptimization class androidx.graphics.** { *; }
+-keep,allowoptimization class androidx.lifecycle.** { *; }
+-keep,allowoptimization class androidx.loader.** { *; }
+-keep,allowoptimization class androidx.navigationevent.** { *; }
+-keep,allowoptimization class androidx.recyclerview.** { *; }
+-keep,allowoptimization class androidx.savedstate.** { *; }
+
+# TEST ANDROIDX GROUP B1-A
+-keep,allowoptimization class androidx.graphics.** { *; }
+-keep,allowoptimization class androidx.lifecycle.** { *; }
+-keep,allowoptimization class androidx.loader.** { *; }
+
+# TEST ANDROIDX GROUP B1-A
+-keep,allowoptimization class androidx.graphics.** { *; }
+-keep,allowoptimization class androidx.lifecycle.** { *; }
+-keep,allowoptimization class androidx.loader.** { *; }

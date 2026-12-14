@@ -5,6 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/lavender_bg"
+    android:clipToPadding="false"
     android:fillViewport="true"
     android:scrollbars="none">
 
@@ -58,6 +59,8 @@
                         android:id="@+id/tvAppTitle"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:letterSpacing="-0.01"
                         android:maxLines="1"
                         android:text="@string/app_name"
                         android:textColor="@color/text_primary"
@@ -69,7 +72,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:lineSpacingExtra="2dp"
+                        android:ellipsize="end"
+                        android:lineSpacingMultiplier="1.22"
                         android:maxLines="2"
                         android:text="@string/app_subtitle"
                         android:textColor="@color/text_secondary"
@@ -78,23 +82,23 @@
 
                 <ImageButton
                     android:id="@+id/btnSearchBrowse"
-                    android:layout_width="38dp"
-                    android:layout_height="38dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
                     android:layout_marginEnd="6dp"
                     android:background="@drawable/bg_circle_soft"
                     android:contentDescription="@string/cd_search_browse"
-                    android:padding="8dp"
+                    android:padding="13dp"
                     android:scaleType="centerInside"
                     android:src="@drawable/ic_search"
                     app:tint="@color/purple_primary" />
 
                 <ImageButton
                     android:id="@+id/btnAppearance"
-                    android:layout_width="38dp"
-                    android:layout_height="38dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
                     android:background="@drawable/bg_circle_soft"
                     android:contentDescription="@string/cd_appearance"
-                    android:padding="8dp"
+                    android:padding="13dp"
                     android:scaleType="centerInside"
                     android:src="@drawable/ic_palette"
                     app:tint="@color/purple_primary" />
@@ -123,7 +127,8 @@
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
-                    android:minHeight="42dp"
+                    android:letterSpacing="0.01"
+                    android:minHeight="48dp"
                     android:paddingHorizontal="18dp"
                     android:paddingVertical="10dp"
                     android:text="@string/cat_pantun"
@@ -140,7 +145,8 @@
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
-                    android:minHeight="42dp"
+                    android:letterSpacing="0.01"
+                    android:minHeight="48dp"
                     android:paddingHorizontal="18dp"
                     android:paddingVertical="10dp"
                     android:text="@string/cat_gombal"
@@ -157,7 +163,8 @@
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
-                    android:minHeight="42dp"
+                    android:letterSpacing="0.01"
+                    android:minHeight="48dp"
                     android:paddingHorizontal="18dp"
                     android:paddingVertical="10dp"
                     android:text="@string/cat_kata_mutiara"
@@ -173,7 +180,8 @@
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
-                    android:minHeight="42dp"
+                    android:letterSpacing="0.01"
+                    android:minHeight="48dp"
                     android:paddingHorizontal="18dp"
                     android:paddingVertical="10dp"
                     android:text="@string/cat_kata_bijak"
@@ -184,11 +192,77 @@
         </HorizontalScrollView>
 
         <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardOnboardingGuide"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:visibility="gone"
+            app:cardBackgroundColor="@color/surface_white"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="1dp"
+            app:strokeColor="@color/lavender_soft"
+            app:strokeWidth="1dp"
+            tools:visibility="visible">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="12dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="8dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:letterSpacing="0.01"
+                        android:text="@string/home_guide_title"
+                        android:textColor="@color/purple_primary"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:lineSpacingMultiplier="1.28"
+                        android:text="@string/home_guide_desc"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnDismissGuide"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minWidth="48dp"
+                    android:minHeight="48dp"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="10dp"
+                    android:text="@string/btn_dismiss_guide"
+                    android:textAllCaps="false"
+                    android:textColor="@color/purple_primary"
+                    android:textSize="12.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardQuote"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:minHeight="200dp"
+            android:minHeight="230dp"
             app:cardBackgroundColor="@android:color/transparent"
             app:cardCornerRadius="24dp"
             app:cardElevation="5dp"
@@ -199,9 +273,11 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_card_gradient"
-                android:minHeight="200dp"
+                android:minHeight="230dp"
                 android:orientation="vertical"
-                android:padding="18dp">
+                android:paddingHorizontal="22dp"
+                android:paddingTop="18dp"
+                android:paddingBottom="18dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -209,82 +285,106 @@
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
-                    <TextView
-                        android:id="@+id/tvCategoryBadge"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:background="@drawable/bg_header_badge"
-                        android:paddingHorizontal="12dp"
-                        android:paddingVertical="6dp"
-                        android:textColor="@color/purple_primary"
-                        android:textSize="12sp"
-                        android:textStyle="bold"
-                        tools:text="Pantun" />
-
-                    <TextView
-                        android:id="@+id/tvItemCounter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="10dp"
-                        android:textColor="@color/text_muted"
-                        android:textSize="12sp"
-                        tools:text="1 / 500" />
-
-                    <View
+                    <LinearLayout
                         android:layout_width="0dp"
-                        android:layout_height="1dp"
-                        android:layout_weight="1" />
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="8dp"
+                        android:layout_weight="1"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/tvCategoryBadge"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_header_badge"
+                            android:ellipsize="end"
+                            android:letterSpacing="0.02"
+                            android:maxWidth="180dp"
+                            android:maxLines="1"
+                            android:paddingHorizontal="13dp"
+                            android:paddingVertical="6dp"
+                            android:textColor="@color/purple_primary"
+                            android:textSize="12sp"
+                            android:textStyle="bold"
+                            tools:text="Pantun" />
+
+                        <TextView
+                            android:id="@+id/tvItemCounter"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="10dp"
+                            android:ellipsize="end"
+                            android:letterSpacing="0.01"
+                            android:maxLines="1"
+                            android:textColor="@color/text_muted"
+                            android:textSize="12sp"
+                            tools:text="1 / 500" />
+                    </LinearLayout>
 
                     <ImageButton
                         android:id="@+id/btnFavorite"
-                        android:layout_width="44dp"
-                        android:layout_height="44dp"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
                         android:background="@drawable/bg_circle_soft"
                         android:contentDescription="@string/cd_favorite_toggle"
-                        android:padding="10dp"
+                        android:padding="12dp"
                         android:scaleType="centerInside"
                         android:src="@drawable/ic_favorite_border"
                         app:tint="@color/favorite_inactive" />
                 </LinearLayout>
 
+                <View
+                    android:id="@+id/viewCardDivider"
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="12dp"
+                    android:alpha="0.7"
+                    android:background="@color/stroke_soft" />
+
                 <FrameLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:minHeight="140dp">
+                    android:layout_marginTop="4dp"
+                    android:minHeight="156dp">
 
                     <TextView
                         android:id="@+id/tvQuoteWatermark"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="top|start"
-                        android:translationY="-13dp"
-                        android:alpha="0.14"
+                        android:alpha="0.08"
                         android:includeFontPadding="false"
-                        android:text="“"
+                        android:text="@string/quote_watermark_glyph"
                         android:textColor="@color/purple_primary"
-                        android:textSize="58sp"
-                        android:textStyle="bold" />
+                        android:textSize="54sp"
+                        android:textStyle="bold"
+                        android:translationY="-6dp" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center"
                         android:gravity="center"
-                        android:minHeight="140dp"
+                        android:minHeight="156dp"
                         android:paddingHorizontal="10dp"
-                        android:paddingVertical="14dp">
+                        android:paddingVertical="18dp">
 
                         <TextView
                             android:id="@+id/tvQuoteText"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:breakStrategy="high_quality"
                             android:gravity="center"
-                            android:lineSpacingExtra="7dp"
+                            android:hyphenationFrequency="none"
+                            android:letterSpacing="0.01"
+                            android:lineSpacingExtra="2dp"
+                            android:lineSpacingMultiplier="1.32"
                             android:textAlignment="center"
                             android:textColor="@color/text_primary"
                             android:textSize="18sp"
-                            tools:text="Jalan-jalan ke Kota Padang,\nSinggah sebentar membeli kue.\nJangan pernah merasa bimbang,\nRezeki datang bagi yang tekun bekerja." 
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            tools:text="Jalan-jalan ke Kota Padang,\nSinggah sebentar membeli kue.\nJangan pernah merasa bimbang,\nRezeki datang bagi yang tekun bekerja." />
                     </LinearLayout>
 
                     <ImageView
@@ -303,18 +403,21 @@
                     android:id="@+id/tvSwipeHint"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:alpha="0.72"
+                    android:layout_marginTop="6dp"
+                    android:alpha="0.8"
                     android:gravity="center"
+                    android:letterSpacing="0.015"
+                    android:lineSpacingMultiplier="1.25"
                     android:text="@string/hint_swipe_card"
                     android:textColor="@color/text_muted"
-                    android:textSize="11sp" />
+                    android:textSize="11.5sp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="14dp"
             android:orientation="vertical">
 
             <LinearLayout
@@ -327,15 +430,18 @@
                     android:id="@+id/btnCopy"
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="0dp"
-                    android:layout_height="46dp"
+                    android:layout_height="wrap_content"
                     android:layout_marginEnd="5dp"
                     android:layout_weight="1"
+                    android:ellipsize="end"
                     android:gravity="center"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
-                    android:maxLines="1"
+                    android:letterSpacing="0.01"
+                    android:maxLines="2"
+                    android:minHeight="48dp"
                     android:paddingHorizontal="12dp"
-                    android:singleLine="true"
+                    android:paddingVertical="10dp"
                     android:text="@string/btn_copy"
                     android:textAllCaps="false"
                     android:textColor="@color/purple_primary"
@@ -355,15 +461,18 @@
                     android:id="@+id/btnShare"
                     style="@style/Widget.Material3.Button.TonalButton"
                     android:layout_width="0dp"
-                    android:layout_height="46dp"
+                    android:layout_height="wrap_content"
                     android:layout_marginStart="5dp"
                     android:layout_weight="1"
+                    android:ellipsize="end"
                     android:gravity="center"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
-                    android:maxLines="1"
+                    android:letterSpacing="0.01"
+                    android:maxLines="2"
+                    android:minHeight="48dp"
                     android:paddingHorizontal="12dp"
-                    android:singleLine="true"
+                    android:paddingVertical="10dp"
                     android:text="@string/btn_share"
                     android:textAllCaps="false"
                     android:textColor="@color/purple_primary_dark"
@@ -389,15 +498,18 @@
                     android:id="@+id/btnPrev"
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="0dp"
-                    android:layout_height="48dp"
+                    android:layout_height="wrap_content"
                     android:layout_marginEnd="5dp"
                     android:layout_weight="1"
+                    android:ellipsize="end"
                     android:gravity="center"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
-                    android:maxLines="1"
+                    android:letterSpacing="0.01"
+                    android:maxLines="2"
+                    android:minHeight="48dp"
                     android:paddingHorizontal="10dp"
-                    android:singleLine="true"
+                    android:paddingVertical="10dp"
                     android:text="@string/btn_prev"
                     android:textAllCaps="false"
                     android:textColor="@color/purple_primary"
@@ -416,15 +528,18 @@
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnNext"
                     android:layout_width="0dp"
-                    android:layout_height="48dp"
+                    android:layout_height="wrap_content"
                     android:layout_marginStart="5dp"
                     android:layout_weight="1"
+                    android:ellipsize="end"
                     android:gravity="center"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
-                    android:maxLines="1"
+                    android:letterSpacing="0.01"
+                    android:maxLines="2"
+                    android:minHeight="48dp"
                     android:paddingHorizontal="10dp"
-                    android:singleLine="true"
+                    android:paddingVertical="10dp"
                     android:text="@string/btn_next"
                     android:textAllCaps="false"
                     android:textColor="@color/card_text_light"

@@ -1,14 +1,16 @@
 package com.contoh.kumpulanpantun
 
+import android.Manifest
 import android.content.Intent
-import android.content.res.Configuration
 import android.os.Bundle
+import android.view.View
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.ViewCompat
-import androidx.core.view.WindowCompat
+import androidx.core.view.ViewGroupCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import com.contoh.kumpulanpantun.ads.AdBannerHelper
@@ -18,7 +20,7 @@ import com.contoh.kumpulanpantun.ui.AboutFragment
 import com.contoh.kumpulanpantun.ui.FavoriteFragment
 import com.contoh.kumpulanpantun.ui.HomeFragment
 import com.contoh.kumpulanpantun.ui.MyQuotesFragment
-import com.contoh.kumpulanpantun.ui.TampilFragment
+import com.contoh.kumpulanpantun.utils.EdgeToEdgeHelper
 
 class MainActivity : AppCompatActivity() {
 
@@ -27,12 +29,22 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var homeFragment: HomeFragment
     private lateinit var favoriteFragment: FavoriteFragment
-    private lateinit var tampilFragment: TampilFragment
     private lateinit var myQuotesFragment: MyQuotesFragment
     private lateinit var aboutFragment: AboutFragment
     private var activeFragment: Fragment? = null
+    @Volatile
+    private var isAdsSdkReady: Boolean = false
 
     private lateinit var backPressedCallback: OnBackPressedCallback
+    private var pendingStoragePermissionCallback: ((Boolean) -> Unit)? = null
+
+    private val legacyStoragePermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        val callback = pendingStoragePermissionCallback
+        pendingStoragePermissionCallback = null
+        callback?.invoke(isGranted)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
@@ -45,10 +57,6 @@ class MainActivity : AppCompatActivity() {
         syncSystemBarAppearance()
         setupFragments(savedInstanceState)
 
-        if (activeFragment === tampilFragment) {
-            tampilFragment.onPageSelected()
-        }
-
         setupBottomNavigation()
         setupBackNavigation()
 
@@ -56,20 +64,30 @@ class MainActivity : AppCompatActivity() {
             handleDeepLinkIntent(intent)
         }
 
-        adBannerHelper = AdBannerHelper(this, binding.adBannerContainer)
+        adBannerHelper = AdBannerHelper(
+            activity = this,
+            container = binding.adBannerContainer,
+            onBannerVisibilityChanged = { visible ->
+                binding.adBannerDivider.visibility = if (visible) View.VISIBLE else View.GONE
+                ViewCompat.requestApplyInsets(binding.root)
+            }
+        )
         adBannerHelper.initializeAndLoadBanner(
             onPrivacyStatusUpdated = {
-                if (::aboutFragment.isInitialized && aboutFragment.isAdded) {
+                if (!isFinishing && !isDestroyed && ::aboutFragment.isInitialized && aboutFragment.isAdded) {
                     aboutFragment.refreshAdPrivacyButton()
                 }
             },
             onAdsReady = {
-                if (::tampilFragment.isInitialized) {
-                    tampilFragment.onAdsSdkReady()
+                isAdsSdkReady = true
+                if (!isFinishing && !isDestroyed && ::homeFragment.isInitialized && homeFragment.isAdded) {
+                    homeFragment.onAdsSdkReady()
                 }
             }
         )
     }
+
+    fun isAdsSdkReady(): Boolean = isAdsSdkReady
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
@@ -77,16 +95,15 @@ class MainActivity : AppCompatActivity() {
         handleDeepLinkIntent(intent)
     }
 
+    fun requestLegacyStoragePermission(onResult: (Boolean) -> Unit) {
+        pendingStoragePermissionCallback = onResult
+        legacyStoragePermissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+    }
+
     private fun setupBackNavigation() {
-        backPressedCallback = object : OnBackPressedCallback(true) {
+        backPressedCallback = object : OnBackPressedCallback(activeFragment !== homeFragment) {
             override fun handleOnBackPressed() {
-                if (activeFragment !== homeFragment) {
-                    binding.bottomNavigation.selectedItemId = R.id.nav_home
-                } else {
-                    isEnabled = false
-                    onBackPressedDispatcher.onBackPressed()
-                    isEnabled = true
-                }
+                binding.bottomNavigation.selectedItemId = R.id.nav_home
             }
         }
         onBackPressedDispatcher.addCallback(this, backPressedCallback)
@@ -118,27 +135,79 @@ class MainActivity : AppCompatActivity() {
         homeFragment.openCustomQuote(category, customText)
     }
 
+    fun onBackupRestored() {
+        if (::homeFragment.isInitialized) {
+            homeFragment.syncAfterPreferencesRestore()
+        }
+        if (::favoriteFragment.isInitialized) {
+            favoriteFragment.refreshFavorites()
+        }
+        if (::myQuotesFragment.isInitialized) {
+            myQuotesFragment.refreshQuotes()
+        }
+    }
+
     private fun applySystemBarInsets() {
-        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, windowInsets ->
-            val insets = windowInsets.getInsets(
+        ViewGroupCompat.installCompatInsetsDispatch(binding.root)
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, windowInsets ->
+            val barsAndCutout = windowInsets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
-            view.setPadding(insets.left, insets.top, insets.right, insets.bottom)
+            val imeInsets = windowInsets.getInsets(WindowInsetsCompat.Type.ime())
+            val isBannerVisible = binding.adBannerContainer.visibility == View.VISIBLE
+            val bottomChromeHeight = binding.bottomNavigation.height +
+                (if (binding.adBannerDivider.visibility == View.VISIBLE) binding.adBannerDivider.height else 0) +
+                (if (isBannerVisible) binding.adBannerContainer.height else 0)
+
+            val fragmentImeBottom = EdgeToEdgeHelper.computeFragmentImeBottomPadding(
+                imeBottomInset = imeInsets.bottom,
+                bottomChromeHeight = bottomChromeHeight
+            )
+            binding.fragmentContainer.setPadding(
+                barsAndCutout.left,
+                barsAndCutout.top,
+                barsAndCutout.right,
+                fragmentImeBottom
+            )
+
+            binding.bottomNavigation.setPadding(
+                barsAndCutout.left,
+                0,
+                barsAndCutout.right,
+                if (isBannerVisible) 0 else barsAndCutout.bottom
+            )
+
+            binding.adBannerContainer.setPadding(
+                barsAndCutout.left,
+                0,
+                barsAndCutout.right,
+                if (isBannerVisible) barsAndCutout.bottom else 0
+            )
+
             WindowInsetsCompat.CONSUMED
         }
-        ViewCompat.setOnApplyWindowInsetsListener(binding.bottomNavigation) { view, _ ->
-            view.setPadding(view.paddingLeft, 0, view.paddingRight, 0)
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.bottomNavigation) { _, _ ->
             WindowInsetsCompat.CONSUMED
         }
+
+        binding.bottomNavigation.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
+            if ((bottom - top) != (oldBottom - oldTop)) {
+                ViewCompat.requestApplyInsets(binding.root)
+            }
+        }
+        binding.adBannerContainer.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
+            if ((bottom - top) != (oldBottom - oldTop)) {
+                ViewCompat.requestApplyInsets(binding.root)
+            }
+        }
+
         ViewCompat.requestApplyInsets(binding.root)
     }
 
     private fun syncSystemBarAppearance() {
-        val isNightMode = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-            Configuration.UI_MODE_NIGHT_YES
-        val controller = WindowCompat.getInsetsController(window, window.decorView)
-        controller.isAppearanceLightStatusBars = !isNightMode
-        controller.isAppearanceLightNavigationBars = !isNightMode
+        EdgeToEdgeHelper.syncSystemBarAppearance(window, resources)
     }
 
     override fun onResume() {
@@ -152,6 +221,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        pendingStoragePermissionCallback = null
         adBannerHelper.destroy()
         super.onDestroy()
     }
@@ -161,9 +231,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     fun showAdPrivacyOptionsForm() {
-        if (::adBannerHelper.isInitialized) {
+        if (::adBannerHelper.isInitialized && !isFinishing && !isDestroyed) {
             adBannerHelper.showPrivacyOptionsForm {
-                if (::aboutFragment.isInitialized && aboutFragment.isAdded) {
+                if (!isFinishing && !isDestroyed && ::aboutFragment.isInitialized && aboutFragment.isAdded) {
                     aboutFragment.refreshAdPrivacyButton()
                 }
             }
@@ -174,7 +244,6 @@ class MainActivity : AppCompatActivity() {
         if (savedInstanceState == null) {
             homeFragment = HomeFragment()
             favoriteFragment = FavoriteFragment()
-            tampilFragment = TampilFragment()
             myQuotesFragment = MyQuotesFragment()
             aboutFragment = AboutFragment()
 
@@ -183,19 +252,16 @@ class MainActivity : AppCompatActivity() {
                 .hide(aboutFragment)
                 .add(R.id.fragmentContainer, myQuotesFragment, TAG_MY_QUOTES)
                 .hide(myQuotesFragment)
-                .add(R.id.fragmentContainer, tampilFragment, TAG_TAMPIL)
-                .hide(tampilFragment)
                 .add(R.id.fragmentContainer, favoriteFragment, TAG_FAVORITE)
                 .hide(favoriteFragment)
                 .add(R.id.fragmentContainer, homeFragment, TAG_HOME)
-                .commit()
+                .commitNow()
 
             activeFragment = homeFragment
+            binding.bottomNavigation.selectedItemId = R.id.nav_home
         } else {
             homeFragment = supportFragmentManager.findFragmentByTag(TAG_HOME) as? HomeFragment
                 ?: HomeFragment()
-            tampilFragment = supportFragmentManager.findFragmentByTag(TAG_TAMPIL) as? TampilFragment
-                ?: TampilFragment()
             favoriteFragment = supportFragmentManager.findFragmentByTag(TAG_FAVORITE) as? FavoriteFragment
                 ?: FavoriteFragment()
             myQuotesFragment = supportFragmentManager.findFragmentByTag(TAG_MY_QUOTES) as? MyQuotesFragment
@@ -204,12 +270,38 @@ class MainActivity : AppCompatActivity() {
                 ?: AboutFragment()
 
             val activeTag = savedInstanceState.getString(KEY_ACTIVE_TAG, TAG_HOME)
-            activeFragment = when (activeTag) {
-                TAG_TAMPIL -> tampilFragment
+            val resolvedActive = when (activeTag) {
                 TAG_FAVORITE -> favoriteFragment
                 TAG_MY_QUOTES -> myQuotesFragment
                 TAG_ABOUT -> aboutFragment
                 else -> homeFragment
+            }
+
+            val tx = supportFragmentManager.beginTransaction()
+            val allFragments = listOf(
+                TAG_HOME to homeFragment,
+                TAG_FAVORITE to favoriteFragment,
+                TAG_MY_QUOTES to myQuotesFragment,
+                TAG_ABOUT to aboutFragment
+            )
+            allFragments.forEach { (tag, fragment) ->
+                if (!fragment.isAdded) {
+                    tx.add(R.id.fragmentContainer, fragment, tag)
+                }
+                if (fragment === resolvedActive) {
+                    tx.show(fragment)
+                } else {
+                    tx.hide(fragment)
+                }
+            }
+            tx.commitNow()
+
+            activeFragment = resolvedActive
+            binding.bottomNavigation.selectedItemId = when (resolvedActive) {
+                favoriteFragment -> R.id.nav_favorite
+                myQuotesFragment -> R.id.nav_my_quotes
+                aboutFragment -> R.id.nav_about
+                else -> R.id.nav_home
             }
         }
     }
@@ -217,7 +309,6 @@ class MainActivity : AppCompatActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         val activeTag = when (activeFragment) {
-            tampilFragment -> TAG_TAMPIL
             favoriteFragment -> TAG_FAVORITE
             myQuotesFragment -> TAG_MY_QUOTES
             aboutFragment -> TAG_ABOUT
@@ -231,12 +322,7 @@ class MainActivity : AppCompatActivity() {
             when (menuItem.itemId) {
                 R.id.nav_home -> {
                     switchFragment(homeFragment)
-                    homeFragment.refreshFavoriteIcon()
-                    true
-                }
-                R.id.nav_tampil -> {
-                    switchFragment(tampilFragment)
-                    tampilFragment.refreshTampil()
+                    homeFragment.syncAppearanceAndFavorites()
                     true
                 }
                 R.id.nav_favorite -> {
@@ -263,20 +349,15 @@ class MainActivity : AppCompatActivity() {
         val current = activeFragment
         if (current === target) return
 
-        if (current === tampilFragment) {
-            tampilFragment.onPageUnselected()
-        }
-
-        if (target === tampilFragment) {
-            tampilFragment.onPageSelected()
-        }
-
         val transaction = supportFragmentManager.beginTransaction()
         if (current != null) {
             transaction.hide(current)
         }
         transaction.show(target).commit()
         activeFragment = target
+        if (::backPressedCallback.isInitialized) {
+            backPressedCallback.isEnabled = target !== homeFragment
+        }
     }
 
     companion object {
@@ -285,7 +366,6 @@ class MainActivity : AppCompatActivity() {
 
         private const val TAG_HOME = "tag_home"
         private const val TAG_FAVORITE = "tag_favorite"
-        private const val TAG_TAMPIL = "tag_tampil"
         private const val TAG_MY_QUOTES = "tag_my_quotes"
         private const val TAG_ABOUT = "tag_about"
         private const val KEY_ACTIVE_TAG = "key_active_tag"

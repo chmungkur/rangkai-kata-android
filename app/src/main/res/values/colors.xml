@@ -53,5 +53,4 @@
     <color name="widget_text_primary">#1F1D36</color>
     <color name="widget_text_secondary">#5B577A</color>
     <color name="widget_badge_text">#6B5CE7</color>
-    <color name="widget_refresh_tint">#6B5CE7</color>
 </resources>

@@ -1,6 +1,5 @@
--keep class com.contoh.kumpulanpantun.model.** { *; }
--keepattributes *Annotation*
--dontwarn com.google.android.gms.ads.**
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
 
-
--dontoptimize
+# STABLE R8 DIAGNOSTIC RULE
+-keep,allowoptimization class androidx.** { *; }

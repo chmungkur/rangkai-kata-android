@@ -1,9 +1,11 @@
 package com.contoh.kumpulanpantun.ui
 
 import android.Manifest
+import android.app.Dialog
 import android.app.TimePickerDialog
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -33,6 +35,7 @@ class AboutFragment : Fragment() {
 
     private lateinit var appPreferences: AppPreferences
     private var ignoreSwitchCallback = false
+    private var activeDialog: Dialog? = null
 
     private val notificationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -69,22 +72,55 @@ class AboutFragment : Fragment() {
         if (uri == null || _binding == null) return@registerForActivityResult
         try {
             val rawJson = requireContext().contentResolver.openInputStream(uri)?.use { inputStream ->
-                inputStream.bufferedReader(Charsets.UTF_8).readText()
+                val reader = inputStream.bufferedReader(Charsets.UTF_8)
+                val buffer = CharArray(8192)
+                val sb = StringBuilder()
+                while (true) {
+                    val read = reader.read(buffer)
+                    if (read == -1) break
+                    if (sb.length + read > MAX_BACKUP_IMPORT_CHARS) {
+                        throw IllegalArgumentException("Backup file too large")
+                    }
+                    sb.append(buffer, 0, read)
+                }
+                sb.toString()
             } ?: throw IllegalStateException("InputStream unavailable")
 
             val result = BackupManager.importFromJsonString(requireContext(), rawJson)
             if (!result.isValid) {
                 showAnchoredSnackbar(getString(R.string.msg_backup_import_invalid))
-            } else if (result.totalAdded == 0) {
-                showAnchoredSnackbar(getString(R.string.msg_backup_import_nothing))
             } else {
-                showAnchoredSnackbar(
-                    getString(
-                        R.string.msg_backup_imported,
-                        result.addedFavorites,
-                        result.addedCustomQuotes
-                    )
-                )
+                if (result.restoredSettings) {
+                    syncReminderSwitchState()
+                    updateReminderTimeLabels()
+                    if (appPreferences.isDailyReminderEnabled() &&
+                        DailyQuoteNotificationHelper.hasNotificationPermission(requireContext())
+                    ) {
+                        DailyQuoteNotificationHelper.scheduleDailyReminder(requireContext())
+                    } else {
+                        DailyQuoteNotificationHelper.cancelDailyReminder(requireContext())
+                    }
+                }
+                if (result.restoredSettings || result.totalAdded > 0) {
+                    (activity as? MainActivity)?.onBackupRestored()
+                }
+                when {
+                    result.totalAdded == 0 && result.restoredSettings -> {
+                        showAnchoredSnackbar(getString(R.string.msg_backup_settings_restored))
+                    }
+                    result.totalAdded == 0 -> {
+                        showAnchoredSnackbar(getString(R.string.msg_backup_import_nothing))
+                    }
+                    else -> {
+                        showAnchoredSnackbar(
+                            getString(
+                                R.string.msg_backup_imported,
+                                result.addedFavorites,
+                                result.addedCustomQuotes
+                            )
+                        )
+                    }
+                }
             }
         } catch (_: Exception) {
             showAnchoredSnackbar(getString(R.string.msg_backup_import_invalid))
@@ -107,8 +143,16 @@ class AboutFragment : Fragment() {
         val totalItems = ContentRepository.getTotalCount()
         binding.tvAboutStats.text = getString(R.string.about_stats_format, totalItems)
 
-        val currentVersion = requireContext().packageManager
-            .getPackageInfo(requireContext().packageName, 0).versionName.orEmpty()
+        val packageInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            requireContext().packageManager.getPackageInfo(
+                requireContext().packageName,
+                PackageManager.PackageInfoFlags.of(0)
+            )
+        } else {
+            @Suppress("DEPRECATION")
+            requireContext().packageManager.getPackageInfo(requireContext().packageName, 0)
+        }
+        val currentVersion = packageInfo.versionName.orEmpty()
         binding.tvAboutVersion.text = getString(R.string.about_version, currentVersion)
 
         setupDailyReminderSwitch()
@@ -125,6 +169,8 @@ class AboutFragment : Fragment() {
     }
 
     override fun onDestroyView() {
+        activeDialog?.dismiss()
+        activeDialog = null
         super.onDestroyView()
         _binding = null
     }
@@ -160,7 +206,8 @@ class AboutFragment : Fragment() {
         binding.btnPickReminderTime.setOnClickListener {
             val currentHour = appPreferences.getReminderHour()
             val currentMinute = appPreferences.getReminderMinute()
-            TimePickerDialog(
+            activeDialog?.dismiss()
+            val picker = TimePickerDialog(
                 requireContext(),
                 { _, selectedHour, selectedMinute ->
                     appPreferences.setReminderTime(selectedHour, selectedMinute)
@@ -180,7 +227,12 @@ class AboutFragment : Fragment() {
                 currentHour,
                 currentMinute,
                 DateFormat.is24HourFormat(requireContext())
-            ).show()
+            )
+            picker.setOnDismissListener {
+                if (activeDialog === picker) activeDialog = null
+            }
+            activeDialog = picker
+            picker.show()
         }
     }
 
@@ -193,8 +245,12 @@ class AboutFragment : Fragment() {
 
     private fun syncReminderSwitchState() {
         if (_binding == null || !::appPreferences.isInitialized) return
-        val enabled = appPreferences.isDailyReminderEnabled() &&
-            DailyQuoteNotificationHelper.hasNotificationPermission(requireContext())
+        val hasPermission = DailyQuoteNotificationHelper.hasNotificationPermission(requireContext())
+        if (appPreferences.isDailyReminderEnabled() && !hasPermission) {
+            appPreferences.setDailyReminderEnabled(false)
+            DailyQuoteNotificationHelper.cancelDailyReminder(requireContext())
+        }
+        val enabled = appPreferences.isDailyReminderEnabled() && hasPermission
         setReminderSwitchSilently(enabled)
     }
 
@@ -258,11 +314,17 @@ class AboutFragment : Fragment() {
         }
 
         binding.btnPrivacyPolicy.setOnClickListener {
-            MaterialAlertDialogBuilder(requireContext())
+            activeDialog?.dismiss()
+            val dialog = MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.privacy_policy_title)
                 .setMessage(R.string.privacy_policy_content)
                 .setPositiveButton(R.string.btn_close, null)
-                .show()
+                .create()
+            dialog.setOnDismissListener {
+                if (activeDialog === dialog) activeDialog = null
+            }
+            activeDialog = dialog
+            dialog.show()
         }
 
         binding.btnAdPrivacyOptions.setOnClickListener {
@@ -291,5 +353,9 @@ class AboutFragment : Fragment() {
                 showAnchoredSnackbar(getString(R.string.msg_open_store_failed))
             }
         }
+    }
+
+    companion object {
+        private const val MAX_BACKUP_IMPORT_CHARS = 5 * 1024 * 1024
     }
 }

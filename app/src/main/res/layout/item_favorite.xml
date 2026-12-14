@@ -15,7 +15,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:paddingHorizontal="18dp"
+        android:paddingVertical="16dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -28,10 +29,13 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_header_badge"
-                android:paddingHorizontal="10dp"
-                android:paddingVertical="4dp"
+                android:ellipsize="end"
+                android:letterSpacing="0.02"
+                android:maxLines="1"
+                android:paddingHorizontal="11dp"
+                android:paddingVertical="5dp"
                 android:textColor="@color/purple_primary"
-                android:textSize="11sp"
+                android:textSize="11.5sp"
                 android:textStyle="bold"
                 tools:text="Kata Mutiara" />
 
@@ -42,11 +46,12 @@
 
             <ImageButton
                 android:id="@+id/btnFavDelete"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/cd_delete_favorite"
-                android:padding="8dp"
+                android:padding="12dp"
+                android:scaleType="centerInside"
                 android:src="@drawable/ic_delete"
                 app:tint="@color/delete_danger" />
         </LinearLayout>
@@ -56,7 +61,11 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:lineSpacingExtra="5dp"
+            android:breakStrategy="high_quality"
+            android:hyphenationFrequency="none"
+            android:letterSpacing="0.01"
+            android:lineSpacingExtra="2dp"
+            android:lineSpacingMultiplier="1.32"
             android:textColor="@color/text_primary"
             android:textSize="15sp"
             tools:text="Kebahagiaan sejati datang dari hati yang pandai bersyukur setiap hari." />
@@ -64,7 +73,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="14dp"
             android:gravity="end"
             android:orientation="horizontal">
 
@@ -73,12 +82,13 @@
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:minHeight="40dp"
+                android:minHeight="48dp"
                 android:paddingHorizontal="14dp"
                 android:text="@string/btn_copy"
                 android:textAllCaps="false"
                 android:textColor="@color/purple_primary"
-                android:textSize="12sp"
+                android:textSize="12.5sp"
+                android:textStyle="bold"
                 app:cornerRadius="12dp"
                 app:icon="@drawable/ic_copy"
                 app:iconPadding="6dp"
@@ -92,12 +102,13 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
-                android:minHeight="40dp"
+                android:minHeight="48dp"
                 android:paddingHorizontal="14dp"
                 android:text="@string/btn_share"
                 android:textAllCaps="false"
                 android:textColor="@color/purple_primary_dark"
-                android:textSize="12sp"
+                android:textSize="12.5sp"
+                android:textStyle="bold"
                 app:backgroundTint="@color/purple_pastel"
                 app:cornerRadius="12dp"
                 app:icon="@drawable/ic_share"

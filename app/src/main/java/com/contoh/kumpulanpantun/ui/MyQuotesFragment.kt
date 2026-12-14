@@ -1,6 +1,8 @@
 package com.contoh.kumpulanpantun.ui
 
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -33,6 +35,9 @@ class MyQuotesFragment : Fragment() {
     private lateinit var adapter: CustomQuoteAdapter
     private var selectedFilter: CategoryType? = null
     private var currentQuery: String = ""
+    private val searchHandler = Handler(Looper.getMainLooper())
+    private var pendingSearchRunnable: Runnable? = null
+    private var activeDialog: AlertDialog? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -63,6 +68,11 @@ class MyQuotesFragment : Fragment() {
     }
 
     override fun onDestroyView() {
+        pendingSearchRunnable?.let { searchHandler.removeCallbacks(it) }
+        pendingSearchRunnable = null
+        activeDialog?.dismiss()
+        activeDialog = null
+        binding.rvMyQuotes.adapter = null
         super.onDestroyView()
         _binding = null
     }
@@ -99,8 +109,15 @@ class MyQuotesFragment : Fragment() {
 
     private fun setupSearchInput() {
         binding.etMyQuotesSearch.doAfterTextChanged { editable ->
-            currentQuery = editable?.toString()?.trim().orEmpty()
-            refreshQuotes()
+            val nextQuery = editable?.toString()?.trim().orEmpty()
+            pendingSearchRunnable?.let { searchHandler.removeCallbacks(it) }
+            val runnable = Runnable {
+                if (_binding == null) return@Runnable
+                currentQuery = nextQuery
+                refreshQuotes()
+            }
+            pendingSearchRunnable = runnable
+            searchHandler.postDelayed(runnable, 150L)
         }
     }
 
@@ -151,24 +168,7 @@ class MyQuotesFragment : Fragment() {
                 showAddOrEditDialog(existingQuote = quote)
             },
             onDeleteClick = { quote ->
-                customQuoteManager.deleteQuote(quote.id)
-                refreshQuotes()
-                Snackbar.make(binding.root, R.string.msg_my_quote_deleted, Snackbar.LENGTH_LONG)
-                    .setAction(R.string.btn_undo) {
-                        customQuoteManager.restoreQuote(quote)
-                        refreshQuotes()
-                        Snackbar.make(
-                            binding.root,
-                            R.string.msg_my_quote_restored,
-                            Snackbar.LENGTH_SHORT
-                        ).apply {
-                            anchorView = activity?.findViewById(R.id.bottomNavigation)
-                        }.show()
-                    }
-                    .apply {
-                        anchorView = activity?.findViewById(R.id.bottomNavigation)
-                    }
-                    .show()
+                confirmDeleteQuote(quote)
             },
             onCopyClick = { quote ->
                 ShareCopyHelper.copyToClipboard(
@@ -242,6 +242,9 @@ class MyQuotesFragment : Fragment() {
             .setPositiveButton(R.string.btn_save, null)
             .create()
         dialog.setCanceledOnTouchOutside(false)
+        dialog.setOnDismissListener {
+            if (activeDialog === dialog) activeDialog = null
+        }
 
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
@@ -259,14 +262,56 @@ class MyQuotesFragment : Fragment() {
                 }
                 refreshQuotes()
                 dialog.dismiss()
-                Snackbar.make(binding.root, R.string.msg_my_quote_saved, Snackbar.LENGTH_SHORT)
-                    .apply {
-                        anchorView = activity?.findViewById(R.id.bottomNavigation)
-                    }
-                    .show()
+                showAnchoredSnackbar(R.string.msg_my_quote_saved, Snackbar.LENGTH_SHORT)
             }
         }
 
+        activeDialog?.dismiss()
+        activeDialog = dialog
         dialog.show()
+    }
+
+    private fun confirmDeleteQuote(quote: CustomQuote) {
+        activeDialog?.dismiss()
+        val dialog = MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.dialog_delete_quote_title)
+            .setMessage(R.string.dialog_delete_quote_message)
+            .setNegativeButton(R.string.btn_cancel, null)
+            .setPositiveButton(R.string.btn_delete) { _, _ ->
+                if (_binding == null) return@setPositiveButton
+                customQuoteManager.deleteQuote(quote.id)
+                refreshQuotes()
+                Snackbar.make(binding.root, R.string.msg_my_quote_deleted, Snackbar.LENGTH_LONG)
+                    .setAction(R.string.btn_undo) {
+                        if (_binding == null) return@setAction
+                        customQuoteManager.restoreQuote(quote)
+                        refreshQuotes()
+                        showAnchoredSnackbar(R.string.msg_my_quote_restored, Snackbar.LENGTH_SHORT)
+                    }
+                    .apply {
+                        val anchor = activity?.findViewById<View>(R.id.bottomNavigation)
+                        if (anchor != null && anchor.isAttachedToWindow) {
+                            anchorView = anchor
+                        }
+                    }
+                    .show()
+            }
+            .create()
+        dialog.setOnDismissListener {
+            if (activeDialog === dialog) activeDialog = null
+        }
+        activeDialog = dialog
+        dialog.show()
+    }
+
+    private fun showAnchoredSnackbar(messageRes: Int, duration: Int) {
+        val root = _binding?.root ?: return
+        if (!root.isAttachedToWindow) return
+        Snackbar.make(root, messageRes, duration).apply {
+            val anchor = activity?.findViewById<View>(R.id.bottomNavigation)
+            if (anchor != null && anchor.isAttachedToWindow) {
+                anchorView = anchor
+            }
+        }.show()
     }
 }

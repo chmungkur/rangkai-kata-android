@@ -7,7 +7,6 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
-import androidx.core.os.bundleOf
 import androidx.fragment.app.setFragmentResult
 import com.contoh.kumpulanpantun.R
 import com.contoh.kumpulanpantun.databinding.BottomSheetAppearanceBinding
@@ -15,6 +14,9 @@ import com.contoh.kumpulanpantun.model.CardTheme
 import com.contoh.kumpulanpantun.preferences.AppPreferences
 import com.contoh.kumpulanpantun.preferences.TextSizeOption
 import com.contoh.kumpulanpantun.preferences.ThemeMode
+import com.contoh.kumpulanpantun.utils.EdgeToEdgeHelper
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 
 class AppearanceBottomSheet : BottomSheetDialogFragment() {
@@ -41,6 +43,19 @@ class AppearanceBottomSheet : BottomSheetDialogFragment() {
         setupCardThemeButtons()
         setupTextSizeButtons()
         refreshSelectionStates()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        val bsDialog = dialog as? BottomSheetDialog ?: return
+        bsDialog.behavior.skipCollapsed = true
+        bsDialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
+        if (_binding != null) {
+            EdgeToEdgeHelper.configureBottomSheetEdgeToEdge(
+                dialog = bsDialog,
+                contentRoot = binding.root
+            )
+        }
     }
 
     override fun onDestroyView() {
@@ -87,7 +102,10 @@ class AppearanceBottomSheet : BottomSheetDialogFragment() {
     }
 
     private fun notifyAppearanceChanged() {
-        setFragmentResult(REQUEST_KEY_APPEARANCE, bundleOf("updated" to true))
+        setFragmentResult(
+            REQUEST_KEY_APPEARANCE,
+            Bundle().apply { putBoolean("updated", true) }
+        )
     }
 
     private fun refreshSelectionStates() {

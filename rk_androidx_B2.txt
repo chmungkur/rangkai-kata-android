@@ -1,0 +1,5 @@
+androidx.tracing
+androidx.transition
+androidx.viewpager2
+androidx.webkit
+androidx.work

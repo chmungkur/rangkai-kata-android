@@ -35,9 +35,11 @@
         app:menu="@menu/bottom_nav_menu" />
 
     <View
+        android:id="@+id/adBannerDivider"
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="@color/stroke_soft" />
+        android:background="@color/stroke_soft"
+        android:visibility="gone" />
 
     <FrameLayout
         android:id="@+id/adBannerContainer"

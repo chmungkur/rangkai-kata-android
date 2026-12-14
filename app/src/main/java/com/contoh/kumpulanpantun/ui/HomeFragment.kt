@@ -22,8 +22,8 @@ import com.contoh.kumpulanpantun.model.CategoryType
 import com.contoh.kumpulanpantun.model.ContentItem
 import com.contoh.kumpulanpantun.preferences.AppPreferences
 import com.contoh.kumpulanpantun.preferences.FavoriteManager
-import com.contoh.kumpulanpantun.utils.QuoteRandomizer
 import com.contoh.kumpulanpantun.utils.QuoteTextFormatter
+import com.contoh.kumpulanpantun.utils.ReadingHistoryNavigator
 import com.contoh.kumpulanpantun.utils.ShareCopyHelper
 import com.google.android.material.snackbar.Snackbar
 import kotlin.math.abs
@@ -35,7 +35,7 @@ class HomeFragment : Fragment() {
 
     private lateinit var favoriteManager: FavoriteManager
     private lateinit var appPreferences: AppPreferences
-    private val randomizer = QuoteRandomizer()
+    private lateinit var navigator: ReadingHistoryNavigator
 
     private var currentCategory: CategoryType = CategoryType.PANTUN
     private var currentItem: ContentItem = ContentItem(0, "")
@@ -55,19 +55,26 @@ class HomeFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         favoriteManager = FavoriteManager(requireContext())
         appPreferences = AppPreferences(requireContext())
+        navigator = ReadingHistoryNavigator(appPreferences)
 
+        var restoredCustomText: String? = null
         val pendingCat = pendingDeepLinkCategory
         val pendingId = pendingDeepLinkItemId
         if (pendingCat != null && pendingId > 0) {
             pendingDeepLinkCategory = null
             pendingDeepLinkItemId = -1
             currentCategory = pendingCat
-            randomizer.restoreCurrentItem(pendingCat, pendingId)
+            navigator.selectSpecificItem(pendingCat, pendingId)
         } else if (savedInstanceState != null) {
             currentCategory = CategoryType.fromName(savedInstanceState.getString(KEY_CATEGORY))
-            val savedItemId = savedInstanceState.getInt(KEY_ITEM_ID, -1)
-            if (savedItemId > 0) {
-                randomizer.restoreCurrentItem(currentCategory, savedItemId)
+            val isCustom = savedInstanceState.getBoolean(KEY_IS_CUSTOM, false)
+            if (isCustom) {
+                restoredCustomText = savedInstanceState.getString(KEY_CUSTOM_TEXT)
+            } else {
+                val savedItemId = savedInstanceState.getInt(KEY_ITEM_ID, -1)
+                if (savedItemId > 0) {
+                    navigator.selectSpecificItem(currentCategory, savedItemId)
+                }
             }
         } else {
             currentCategory = appPreferences.getLastCategory()
@@ -75,22 +82,40 @@ class HomeFragment : Fragment() {
 
         setupFragmentResultListeners()
         setupHeaderActions()
+        setupOnboardingGuide()
         setupCategoryClicks()
         setupActionButtons()
         setupCardTouchGestures()
         applyCardAppearance()
-        selectCategory(currentCategory, forceNewItem = false)
+
+        if (!restoredCustomText.isNullOrBlank()) {
+            updateCategoryTabAppearance(currentCategory)
+            showItem(ContentItem(id = -1, text = restoredCustomText), slideDirection = 0, animate = false)
+        } else {
+            selectCategory(currentCategory, animate = false)
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putString(KEY_CATEGORY, currentCategory.name)
         outState.putInt(KEY_ITEM_ID, currentItem.id)
+        if (currentItem.id <= 0 && currentItem.text.isNotBlank()) {
+            outState.putBoolean(KEY_IS_CUSTOM, true)
+            outState.putString(KEY_CUSTOM_TEXT, currentItem.text)
+        }
     }
 
     override fun onResume() {
         super.onResume()
         applyCardAppearance()
+        if (currentItem.id > 0) {
+            val storedId = appPreferences.getLastQuoteId(currentCategory)
+            if (storedId > 0 && storedId != currentItem.id) {
+                val synced = navigator.reloadCategoryFromStorage(currentCategory)
+                showItem(synced, slideDirection = 0, animate = false)
+            }
+        }
         refreshFavoriteIcon()
     }
 
@@ -98,18 +123,31 @@ class HomeFragment : Fragment() {
         binding.tvQuoteText.animate().cancel()
         binding.btnFavorite.animate().cancel()
         binding.ivDoubleTapHeart.animate().cancel()
+        binding.btnNext.animate().cancel()
+        binding.btnPrev.animate().cancel()
+        binding.btnCopy.animate().cancel()
+        binding.btnShare.animate().cancel()
         super.onDestroyView()
         _binding = null
     }
 
+    fun onAdsSdkReady() {
+        if (!isAdded) return
+        val searchSheet = childFragmentManager.findFragmentByTag(SearchBrowseBottomSheet.TAG)
+            as? SearchBrowseBottomSheet
+        searchSheet?.onAdsSdkReady()
+    }
+
     fun openSpecificQuote(category: CategoryType, itemId: Int) {
         if (itemId <= 0) return
-        val found = ContentRepository.getItemsByCategory(category).firstOrNull { it.id == itemId } ?: return
+        val exists = ContentRepository.getItemsByCategory(category).any { it.id == itemId }
+        if (!exists) return
+
         if (_binding != null && isAdded) {
             currentCategory = category
             updateCategoryTabAppearance(category)
-            randomizer.selectSpecificItem(category, found)
-            showItem(found, slideDirection = 0, animate = true)
+            val selected = navigator.selectSpecificItem(category, itemId) ?: return
+            showItem(selected, slideDirection = 0, animate = true)
         } else {
             pendingDeepLinkCategory = category
             pendingDeepLinkItemId = itemId
@@ -121,6 +159,19 @@ class HomeFragment : Fragment() {
         currentCategory = category
         updateCategoryTabAppearance(category)
         showItem(ContentItem(id = -1, text = customText), slideDirection = 0, animate = true)
+    }
+
+    fun syncAppearanceAndFavorites() {
+        if (_binding == null || !isAdded) return
+        applyCardAppearance()
+        refreshFavoriteIcon()
+    }
+
+    fun syncAfterPreferencesRestore() {
+        if (_binding == null || !isAdded) return
+        applyCardAppearance()
+        navigator.clearCache()
+        selectCategory(appPreferences.getLastCategory(), animate = false)
     }
 
     fun refreshFavoriteIcon() {
@@ -161,14 +212,20 @@ class HomeFragment : Fragment() {
                 }
             } else {
                 val itemId = bundle.getInt(SearchBrowseBottomSheet.ARG_ITEM_ID, -1)
-                val found = ContentRepository.getItemsByCategory(category).firstOrNull { it.id == itemId }
-                if (found != null) {
+                val selected = navigator.selectSpecificItem(category, itemId)
+                if (selected != null) {
                     currentCategory = category
                     updateCategoryTabAppearance(category)
-                    randomizer.selectSpecificItem(category, found)
-                    showItem(found, slideDirection = 0, animate = true)
+                    showItem(selected, slideDirection = 0, animate = true)
                 }
             }
+        }
+
+        childFragmentManager.setFragmentResultListener(
+            SearchBrowseBottomSheet.REQUEST_KEY_FAVORITE_CHANGED,
+            viewLifecycleOwner
+        ) { _, _ ->
+            refreshFavoriteIcon()
         }
 
         childFragmentManager.setFragmentResultListener(
@@ -181,38 +238,65 @@ class HomeFragment : Fragment() {
     }
 
     private fun setupHeaderActions() {
-        binding.btnSearchBrowse.setOnClickListener {
+        binding.btnSearchBrowse.setOnClickListener { view ->
+            animateTapPulse(view)
             if (childFragmentManager.findFragmentByTag(SearchBrowseBottomSheet.TAG) == null) {
                 SearchBrowseBottomSheet().show(childFragmentManager, SearchBrowseBottomSheet.TAG)
             }
         }
 
-        binding.btnAppearance.setOnClickListener {
+        binding.btnAppearance.setOnClickListener { view ->
+            animateTapPulse(view)
             if (childFragmentManager.findFragmentByTag(AppearanceBottomSheet.TAG) == null) {
                 AppearanceBottomSheet().show(childFragmentManager, AppearanceBottomSheet.TAG)
             }
         }
     }
 
+    private fun setupOnboardingGuide() {
+        binding.cardOnboardingGuide.visibility = if (appPreferences.isHomeGuideDismissed()) {
+            View.GONE
+        } else {
+            View.VISIBLE
+        }
+        binding.btnDismissGuide.setOnClickListener {
+            appPreferences.setHomeGuideDismissed(true)
+            binding.cardOnboardingGuide.animate()
+                .alpha(0f)
+                .setDuration(150L)
+                .withEndAction {
+                    if (_binding != null) {
+                        binding.cardOnboardingGuide.visibility = View.GONE
+                        binding.cardOnboardingGuide.alpha = 1f
+                    }
+                }
+                .start()
+        }
+    }
+
     private fun setupCategoryClicks() {
-        binding.btnCatPantun.setOnClickListener {
+        binding.btnCatPantun.setOnClickListener { view ->
+            animateTapPulse(view)
             if (currentCategory != CategoryType.PANTUN) {
-                selectCategory(CategoryType.PANTUN, forceNewItem = true)
+                selectCategory(CategoryType.PANTUN, animate = true)
             }
         }
-        binding.btnCatGombal.setOnClickListener {
+        binding.btnCatGombal.setOnClickListener { view ->
+            animateTapPulse(view)
             if (currentCategory != CategoryType.GOMBAL) {
-                selectCategory(CategoryType.GOMBAL, forceNewItem = true)
+                selectCategory(CategoryType.GOMBAL, animate = true)
             }
         }
-        binding.btnCatKataMutiara.setOnClickListener {
+        binding.btnCatKataMutiara.setOnClickListener { view ->
+            animateTapPulse(view)
             if (currentCategory != CategoryType.KATA_MUTIARA) {
-                selectCategory(CategoryType.KATA_MUTIARA, forceNewItem = true)
+                selectCategory(CategoryType.KATA_MUTIARA, animate = true)
             }
         }
-        binding.btnCatKataBijak.setOnClickListener {
+        binding.btnCatKataBijak.setOnClickListener { view ->
+            animateTapPulse(view)
             if (currentCategory != CategoryType.KATA_BIJAK) {
-                selectCategory(CategoryType.KATA_BIJAK, forceNewItem = true)
+                selectCategory(CategoryType.KATA_BIJAK, animate = true)
             }
         }
     }
@@ -220,16 +304,19 @@ class HomeFragment : Fragment() {
     private fun setupActionButtons() {
         binding.btnNext.setOnClickListener { view ->
             view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+            animateTapPulse(view)
             goToNextQuote()
         }
 
         binding.btnPrev.setOnClickListener { view ->
             view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+            animateTapPulse(view)
             goToPreviousQuote()
         }
 
         binding.btnCopy.setOnClickListener { view ->
             view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+            animateTapPulse(view)
             ShareCopyHelper.copyToClipboard(
                 context = requireContext(),
                 rootView = binding.root,
@@ -238,7 +325,8 @@ class HomeFragment : Fragment() {
             )
         }
 
-        binding.btnShare.setOnClickListener {
+        binding.btnShare.setOnClickListener { view ->
+            animateTapPulse(view)
             ShareCopyHelper.showShareOptionsSheet(
                 context = requireContext(),
                 categoryTitle = currentCategory.displayName,
@@ -284,7 +372,7 @@ class HomeFragment : Fragment() {
                         if (diffX < 0) {
                             binding.cardQuote.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                             goToNextQuote()
-                        } else if (randomizer.canGoPrevious(currentCategory)) {
+                        } else if (navigator.canGoPrevious(currentCategory)) {
                             binding.cardQuote.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                             goToPreviousQuote()
                         }
@@ -338,6 +426,17 @@ class HomeFragment : Fragment() {
         }.show()
     }
 
+    private fun animateTapPulse(view: View) {
+        view.animate().cancel()
+        view.scaleX = 0.96f
+        view.scaleY = 0.96f
+        view.animate()
+            .scaleX(1f)
+            .scaleY(1f)
+            .setDuration(110L)
+            .start()
+    }
+
     private fun animateDoubleTapHeartBurst(isAdded: Boolean) {
         if (!isAdded) return
         binding.ivDoubleTapHeart.animate().cancel()
@@ -370,11 +469,11 @@ class HomeFragment : Fragment() {
     }
 
     private fun goToNextQuote() {
-        showItem(randomizer.nextItem(currentCategory), slideDirection = -1, animate = true)
+        showItem(navigator.nextItem(currentCategory), slideDirection = -1, animate = true)
     }
 
     private fun goToPreviousQuote() {
-        val previous = randomizer.previousItem(currentCategory)
+        val previous = navigator.previousItem(currentCategory)
         if (previous != null) {
             showItem(previous, slideDirection = 1, animate = true)
         }
@@ -409,14 +508,18 @@ class HomeFragment : Fragment() {
         binding.tvQuoteText.setTextSize(TypedValue.COMPLEX_UNIT_SP, textSize.textSizeSp)
         binding.tvQuoteText.gravity = android.view.Gravity.CENTER
         binding.tvQuoteText.textAlignment = android.view.View.TEXT_ALIGNMENT_CENTER
-        binding.tvQuoteText.setTypeface(
-            binding.tvQuoteText.typeface,
-            android.graphics.Typeface.BOLD
-        )
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-            binding.tvQuoteText.justificationMode =
-                android.text.Layout.JUSTIFICATION_MODE_NONE
+        binding.tvQuoteText.letterSpacing = 0.01f
+
+        val baseTypeface = androidx.core.content.res.ResourcesCompat.getFont(
+            requireContext(),
+            R.font.plus_jakarta_sans
+        ) ?: binding.tvQuoteText.typeface ?: android.graphics.Typeface.DEFAULT
+        binding.tvQuoteText.typeface = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+            android.graphics.Typeface.create(baseTypeface, 600, false)
+        } else {
+            android.graphics.Typeface.create(baseTypeface, android.graphics.Typeface.BOLD)
         }
+        QuoteTextFormatter.configureLineBreaking(binding.tvQuoteText)
 
         if (cardTheme == CardTheme.LAVENDER) {
             binding.tvCategoryBadge.setBackgroundResource(R.drawable.bg_header_badge)
@@ -429,12 +532,17 @@ class HomeFragment : Fragment() {
             binding.tvQuoteWatermark.setTextColor(
                 ContextCompat.getColor(requireContext(), R.color.purple_primary)
             )
+            binding.viewCardDivider.setBackgroundColor(
+                ContextCompat.getColor(requireContext(), R.color.stroke_soft)
+            )
+            binding.viewCardDivider.alpha = 0.7f
             binding.tvItemCounter.setTextColor(
                 ContextCompat.getColor(requireContext(), R.color.text_muted)
             )
             binding.tvSwipeHint.setTextColor(
                 ContextCompat.getColor(requireContext(), R.color.text_muted)
             )
+            binding.tvSwipeHint.alpha = 0.8f
         } else {
             val badgeDrawable = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
@@ -444,6 +552,8 @@ class HomeFragment : Fragment() {
             binding.tvCategoryBadge.background = badgeDrawable
             binding.tvCategoryBadge.setTextColor(cardTheme.badgeTextColor)
             binding.tvQuoteWatermark.setTextColor(cardTheme.badgeTextColor)
+            binding.viewCardDivider.setBackgroundColor(cardTheme.badgeTextColor)
+            binding.viewCardDivider.alpha = if (cardTheme.usesDarkText) 0.14f else 0.18f
 
             val mainTextColor = ContextCompat.getColor(
                 requireContext(),
@@ -456,19 +566,15 @@ class HomeFragment : Fragment() {
             binding.tvQuoteText.setTextColor(mainTextColor)
             binding.tvItemCounter.setTextColor(mutedTextColor)
             binding.tvSwipeHint.setTextColor(mutedTextColor)
+            binding.tvSwipeHint.alpha = 0.8f
         }
     }
 
-    private fun selectCategory(category: CategoryType, forceNewItem: Boolean) {
+    private fun selectCategory(category: CategoryType, animate: Boolean) {
         currentCategory = category
         updateCategoryTabAppearance(category)
-
-        val itemToShow = if (forceNewItem) {
-            randomizer.randomItem(category)
-        } else {
-            randomizer.getCurrentOrNext(category)
-        }
-        showItem(itemToShow, slideDirection = 0, animate = forceNewItem)
+        val itemToShow = navigator.activateCategory(category)
+        showItem(itemToShow, slideDirection = 0, animate = animate)
     }
 
     private fun showItem(item: ContentItem, slideDirection: Int, animate: Boolean) {
@@ -482,14 +588,12 @@ class HomeFragment : Fragment() {
             binding.btnFavorite.visibility = View.INVISIBLE
         } else {
             binding.tvCategoryBadge.text = currentCategory.displayName
-            val (shown, total) = randomizer.getRoundProgress(currentCategory)
-            binding.tvItemCounter.text = getString(R.string.counter_format, shown, total)
+            val (position, total) = navigator.getProgress(currentCategory)
+            binding.tvItemCounter.text = getString(R.string.counter_format, position, total)
             binding.btnFavorite.visibility = View.VISIBLE
-            appPreferences.setLastCategory(currentCategory)
-            appPreferences.setLastQuoteId(currentCategory, item.id)
         }
 
-        val canGoPrev = randomizer.canGoPrevious(currentCategory)
+        val canGoPrev = item.id > 0 && navigator.canGoPrevious(currentCategory)
         binding.btnPrev.isEnabled = canGoPrev
         binding.btnPrev.alpha = if (canGoPrev) 1f else 0.45f
 
@@ -502,7 +606,11 @@ class HomeFragment : Fragment() {
             }
             binding.tvQuoteText.alpha = 0f
             binding.tvQuoteText.translationX = startOffset
-            QuoteTextFormatter.applyTo(binding.tvQuoteText, item.text)
+            QuoteTextFormatter.applyTo(
+                binding.tvQuoteText,
+                item.text,
+                View.TEXT_ALIGNMENT_CENTER
+            )
             binding.tvQuoteText.animate()
                 .alpha(1f)
                 .translationX(0f)
@@ -511,7 +619,11 @@ class HomeFragment : Fragment() {
         } else {
             binding.tvQuoteText.alpha = 1f
             binding.tvQuoteText.translationX = 0f
-            QuoteTextFormatter.applyTo(binding.tvQuoteText, item.text)
+            QuoteTextFormatter.applyTo(
+                binding.tvQuoteText,
+                item.text,
+                View.TEXT_ALIGNMENT_CENTER
+            )
         }
 
         refreshFavoriteIcon()
@@ -542,5 +654,7 @@ class HomeFragment : Fragment() {
     companion object {
         private const val KEY_CATEGORY = "key_category"
         private const val KEY_ITEM_ID = "key_item_id"
+        private const val KEY_IS_CUSTOM = "key_is_custom"
+        private const val KEY_CUSTOM_TEXT = "key_custom_text"
     }
 }

@@ -22,6 +22,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:letterSpacing="-0.01"
                 android:text="@string/my_quotes_title"
                 android:textColor="@color/text_primary"
                 android:textSize="21sp"
@@ -32,6 +33,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
+                android:lineSpacingMultiplier="1.2"
                 android:textColor="@color/text_secondary"
                 android:textSize="13sp"
                 tools:text="2 karya tersimpan" />
@@ -91,12 +93,13 @@
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
-                    android:minHeight="36dp"
-                    android:paddingHorizontal="14dp"
-                    android:paddingVertical="7dp"
+                    android:letterSpacing="0.01"
+                    android:minHeight="48dp"
+                    android:paddingHorizontal="15dp"
+                    android:paddingVertical="10dp"
                     android:text="@string/cat_all"
                     android:textColor="@color/card_text_light"
-                    android:textSize="12sp"
+                    android:textSize="12.5sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -108,12 +111,13 @@
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
-                    android:minHeight="36dp"
-                    android:paddingHorizontal="14dp"
-                    android:paddingVertical="7dp"
+                    android:letterSpacing="0.01"
+                    android:minHeight="48dp"
+                    android:paddingHorizontal="15dp"
+                    android:paddingVertical="10dp"
                     android:text="@string/cat_pantun"
                     android:textColor="@color/text_secondary"
-                    android:textSize="12sp"
+                    android:textSize="12.5sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -125,12 +129,13 @@
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
-                    android:minHeight="36dp"
-                    android:paddingHorizontal="14dp"
-                    android:paddingVertical="7dp"
+                    android:letterSpacing="0.01"
+                    android:minHeight="48dp"
+                    android:paddingHorizontal="15dp"
+                    android:paddingVertical="10dp"
                     android:text="@string/cat_gombal"
                     android:textColor="@color/text_secondary"
-                    android:textSize="12sp"
+                    android:textSize="12.5sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -142,12 +147,13 @@
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
-                    android:minHeight="36dp"
-                    android:paddingHorizontal="14dp"
-                    android:paddingVertical="7dp"
+                    android:letterSpacing="0.01"
+                    android:minHeight="48dp"
+                    android:paddingHorizontal="15dp"
+                    android:paddingVertical="10dp"
                     android:text="@string/cat_kata_mutiara"
                     android:textColor="@color/text_secondary"
-                    android:textSize="12sp"
+                    android:textSize="12.5sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -158,12 +164,13 @@
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
-                    android:minHeight="36dp"
-                    android:paddingHorizontal="14dp"
-                    android:paddingVertical="7dp"
+                    android:letterSpacing="0.01"
+                    android:minHeight="48dp"
+                    android:paddingHorizontal="15dp"
+                    android:paddingVertical="10dp"
                     android:text="@string/cat_kata_bijak"
                     android:textColor="@color/text_secondary"
-                    android:textSize="12sp"
+                    android:textSize="12.5sp"
                     android:textStyle="bold" />
             </LinearLayout>
         </HorizontalScrollView>
@@ -215,7 +222,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:gravity="center"
-                    android:lineSpacingExtra="4dp"
+                    android:lineSpacingMultiplier="1.32"
                     android:text="@string/empty_my_quotes_desc"
                     android:textColor="@color/text_secondary"
                     android:textSize="14sp" />

@@ -3,8 +3,9 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
+    android:layout_height="match_parent"
     android:background="@color/lavender_bg"
+    android:clipToPadding="false"
     android:orientation="vertical"
     android:paddingTop="12dp">
 
@@ -19,6 +20,7 @@
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="20dp"
         android:layout_marginTop="14dp"
+        android:letterSpacing="-0.01"
         android:text="@string/search_title"
         android:textColor="@color/text_primary"
         android:textSize="18sp"
@@ -76,12 +78,13 @@
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
-                android:minHeight="36dp"
-                android:paddingHorizontal="14dp"
-                android:paddingVertical="7dp"
+                android:letterSpacing="0.01"
+                android:minHeight="48dp"
+                android:paddingHorizontal="15dp"
+                android:paddingVertical="10dp"
                 android:text="@string/cat_all"
                 android:textColor="@color/card_text_light"
-                android:textSize="12sp"
+                android:textSize="12.5sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -93,12 +96,13 @@
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
-                android:minHeight="36dp"
-                android:paddingHorizontal="14dp"
-                android:paddingVertical="7dp"
+                android:letterSpacing="0.01"
+                android:minHeight="48dp"
+                android:paddingHorizontal="15dp"
+                android:paddingVertical="10dp"
                 android:text="@string/cat_pantun"
                 android:textColor="@color/text_secondary"
-                android:textSize="12sp"
+                android:textSize="12.5sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -110,12 +114,13 @@
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
-                android:minHeight="36dp"
-                android:paddingHorizontal="14dp"
-                android:paddingVertical="7dp"
+                android:letterSpacing="0.01"
+                android:minHeight="48dp"
+                android:paddingHorizontal="15dp"
+                android:paddingVertical="10dp"
                 android:text="@string/cat_gombal"
                 android:textColor="@color/text_secondary"
-                android:textSize="12sp"
+                android:textSize="12.5sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -127,12 +132,13 @@
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
-                android:minHeight="36dp"
-                android:paddingHorizontal="14dp"
-                android:paddingVertical="7dp"
+                android:letterSpacing="0.01"
+                android:minHeight="48dp"
+                android:paddingHorizontal="15dp"
+                android:paddingVertical="10dp"
                 android:text="@string/cat_kata_mutiara"
                 android:textColor="@color/text_secondary"
-                android:textSize="12sp"
+                android:textSize="12.5sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -144,12 +150,13 @@
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
-                android:minHeight="36dp"
-                android:paddingHorizontal="14dp"
-                android:paddingVertical="7dp"
+                android:letterSpacing="0.01"
+                android:minHeight="48dp"
+                android:paddingHorizontal="15dp"
+                android:paddingVertical="10dp"
                 android:text="@string/cat_kata_bijak"
                 android:textColor="@color/text_secondary"
-                android:textSize="12sp"
+                android:textSize="12.5sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -160,12 +167,13 @@
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
-                android:minHeight="36dp"
-                android:paddingHorizontal="14dp"
-                android:paddingVertical="7dp"
+                android:letterSpacing="0.01"
+                android:minHeight="48dp"
+                android:paddingHorizontal="15dp"
+                android:paddingVertical="10dp"
                 android:text="@string/search_custom_filter"
                 android:textColor="@color/text_secondary"
-                android:textSize="12sp"
+                android:textSize="12.5sp"
                 android:textStyle="bold" />
         </LinearLayout>
     </HorizontalScrollView>
@@ -192,11 +200,13 @@
                 android:background="@drawable/bg_header_badge"
                 android:clickable="true"
                 android:focusable="true"
-                android:paddingHorizontal="12dp"
-                android:paddingVertical="5dp"
+                android:gravity="center"
+                android:minHeight="40dp"
+                android:paddingHorizontal="13dp"
+                android:paddingVertical="8dp"
                 android:text="@string/tag_rindu"
                 android:textColor="@color/purple_primary"
-                android:textSize="11.5sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -207,11 +217,13 @@
                 android:background="@drawable/bg_header_badge"
                 android:clickable="true"
                 android:focusable="true"
-                android:paddingHorizontal="12dp"
-                android:paddingVertical="5dp"
+                android:gravity="center"
+                android:minHeight="40dp"
+                android:paddingHorizontal="13dp"
+                android:paddingVertical="8dp"
                 android:text="@string/tag_cinta"
                 android:textColor="@color/purple_primary"
-                android:textSize="11.5sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -222,11 +234,13 @@
                 android:background="@drawable/bg_header_badge"
                 android:clickable="true"
                 android:focusable="true"
-                android:paddingHorizontal="12dp"
-                android:paddingVertical="5dp"
+                android:gravity="center"
+                android:minHeight="40dp"
+                android:paddingHorizontal="13dp"
+                android:paddingVertical="8dp"
                 android:text="@string/tag_semangat"
                 android:textColor="@color/purple_primary"
-                android:textSize="11.5sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -237,11 +251,13 @@
                 android:background="@drawable/bg_header_badge"
                 android:clickable="true"
                 android:focusable="true"
-                android:paddingHorizontal="12dp"
-                android:paddingVertical="5dp"
+                android:gravity="center"
+                android:minHeight="40dp"
+                android:paddingHorizontal="13dp"
+                android:paddingVertical="8dp"
                 android:text="@string/tag_sahabat"
                 android:textColor="@color/purple_primary"
-                android:textSize="11.5sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -252,11 +268,13 @@
                 android:background="@drawable/bg_header_badge"
                 android:clickable="true"
                 android:focusable="true"
-                android:paddingHorizontal="12dp"
-                android:paddingVertical="5dp"
+                android:gravity="center"
+                android:minHeight="40dp"
+                android:paddingHorizontal="13dp"
+                android:paddingVertical="8dp"
                 android:text="@string/tag_sabar"
                 android:textColor="@color/purple_primary"
-                android:textSize="11.5sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -267,11 +285,13 @@
                 android:background="@drawable/bg_header_badge"
                 android:clickable="true"
                 android:focusable="true"
-                android:paddingHorizontal="12dp"
-                android:paddingVertical="5dp"
+                android:gravity="center"
+                android:minHeight="40dp"
+                android:paddingHorizontal="13dp"
+                android:paddingVertical="8dp"
                 android:text="@string/tag_senyum"
                 android:textColor="@color/purple_primary"
-                android:textSize="11.5sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -282,11 +302,13 @@
                 android:background="@drawable/bg_header_badge"
                 android:clickable="true"
                 android:focusable="true"
-                android:paddingHorizontal="12dp"
-                android:paddingVertical="5dp"
+                android:gravity="center"
+                android:minHeight="40dp"
+                android:paddingHorizontal="13dp"
+                android:paddingVertical="8dp"
                 android:text="@string/tag_pagi"
                 android:textColor="@color/purple_primary"
-                android:textSize="11.5sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -297,11 +319,13 @@
                 android:background="@drawable/bg_header_badge"
                 android:clickable="true"
                 android:focusable="true"
-                android:paddingHorizontal="12dp"
-                android:paddingVertical="5dp"
+                android:gravity="center"
+                android:minHeight="40dp"
+                android:paddingHorizontal="13dp"
+                android:paddingVertical="8dp"
                 android:text="@string/tag_doa"
                 android:textColor="@color/purple_primary"
-                android:textSize="11.5sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -311,11 +335,13 @@
                 android:background="@drawable/bg_header_badge"
                 android:clickable="true"
                 android:focusable="true"
-                android:paddingHorizontal="12dp"
-                android:paddingVertical="5dp"
+                android:gravity="center"
+                android:minHeight="40dp"
+                android:paddingHorizontal="13dp"
+                android:paddingVertical="8dp"
                 android:text="@string/tag_kopi"
                 android:textColor="@color/purple_primary"
-                android:textSize="11.5sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
     </HorizontalScrollView>
@@ -333,7 +359,8 @@
 
     <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="400dp">
+        android:layout_height="0dp"
+        android:layout_weight="1">
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvSearchResults"

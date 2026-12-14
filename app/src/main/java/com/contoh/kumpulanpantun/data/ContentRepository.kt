@@ -17,16 +17,26 @@ object ContentRepository {
         }
     }
 
-    fun getAllSearchItems(): List<QuoteSearchItem> {
-        return CategoryType.entries.flatMap { category ->
+    private val cachedAllSearchItems: List<QuoteSearchItem> by lazy {
+        CategoryType.entries.flatMap { category ->
             getItemsByCategory(category).map { item ->
                 QuoteSearchItem(category = category, item = item)
             }
         }
     }
 
+    private val cachedInspirationCandidates: List<QuoteSearchItem> by lazy {
+        listOf(CategoryType.KATA_BIJAK, CategoryType.KATA_MUTIARA).flatMap { category ->
+            getItemsByCategory(category).map { item ->
+                QuoteSearchItem(category = category, item = item)
+            }
+        }
+    }
+
+    fun getAllSearchItems(): List<QuoteSearchItem> = cachedAllSearchItems
+
     fun getDailyQuoteItem(offset: Int = 0): QuoteSearchItem {
-        val allItems = getAllSearchItems()
+        val allItems = cachedAllSearchItems
         if (allItems.isEmpty()) {
             return QuoteSearchItem(CategoryType.PANTUN, ContentItem(0, ""))
         }
@@ -37,17 +47,7 @@ object ContentRepository {
     }
 
     fun getDailyInspirationItem(): QuoteSearchItem {
-        val categories = listOf(
-            CategoryType.KATA_BIJAK,
-            CategoryType.KATA_MUTIARA
-        )
-
-        val candidates = categories.flatMap { category ->
-            getItemsByCategory(category).map { item ->
-                QuoteSearchItem(category = category, item = item)
-            }
-        }
-
+        val candidates = cachedInspirationCandidates
         if (candidates.isEmpty()) {
             return QuoteSearchItem(CategoryType.KATA_BIJAK, ContentItem(0, ""))
         }

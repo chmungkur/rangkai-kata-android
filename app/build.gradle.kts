@@ -18,16 +18,22 @@ android {
         applicationId = "com.gplonly.rangkaikata"
         minSdk = 24
         targetSdk = 37
-        versionCode = 3
-        versionName = "1.0.2"
+        versionCode = 4
+        versionName = "1.0.4"
     }
 
     signingConfigs {
         create("release") {
-            storeFile = file(requireNotNull(releaseStoreFilePath))
-            storePassword = requireNotNull(releaseStorePassword)
-            keyAlias = requireNotNull(releaseKeyAlias)
-            keyPassword = requireNotNull(releaseKeyPassword)
+            if (releaseStoreFilePath != null &&
+                releaseStorePassword != null &&
+                releaseKeyAlias != null &&
+                releaseKeyPassword != null
+            ) {
+                storeFile = file(releaseStoreFilePath)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
         }
     }
 
@@ -35,7 +41,7 @@ android {
         release {
             signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
-            isShrinkResources = false
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -46,9 +52,12 @@ android {
             applicationIdSuffix = ".test"
             versionNameSuffix = "-test"
             signingConfig = signingConfigs.getByName("release")
+            isShrinkResources = true
         }
 
         debug {
+            applicationIdSuffix = ".test"
+            signingConfig = signingConfigs.getByName("debug")
             isMinifyEnabled = false
         }
     }
@@ -80,4 +89,5 @@ dependencies {
     implementation(libs.androidx.recyclerview)
     implementation(libs.play.services.ads)
     implementation(libs.user.messaging.platform)
+    testImplementation(libs.junit)
 }

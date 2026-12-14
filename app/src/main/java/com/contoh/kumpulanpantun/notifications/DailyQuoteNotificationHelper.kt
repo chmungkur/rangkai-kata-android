@@ -51,6 +51,7 @@ object DailyQuoteNotificationHelper {
     }
 
     fun scheduleDailyReminder(context: Context) {
+        if (!hasNotificationPermission(context)) return
         createNotificationChannel(context)
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val pendingIntent = buildAlarmPendingIntent(context)
@@ -61,15 +62,14 @@ object DailyQuoteNotificationHelper {
             set(Calendar.MINUTE, prefs.getReminderMinute())
             set(Calendar.SECOND, 0)
             set(Calendar.MILLISECOND, 0)
-            if (timeInMillis <= System.currentTimeMillis()) {
+            if (timeInMillis <= System.currentTimeMillis() + 60_000L) {
                 add(Calendar.DAY_OF_YEAR, 1)
             }
         }
 
-        alarmManager.setInexactRepeating(
+        alarmManager.setAndAllowWhileIdle(
             AlarmManager.RTC_WAKEUP,
             calendar.timeInMillis,
-            AlarmManager.INTERVAL_DAY,
             pendingIntent
         )
     }
@@ -85,6 +85,7 @@ object DailyQuoteNotificationHelper {
         createNotificationChannel(context)
         val dailyQuote = ContentRepository.getDailyQuoteItem()
         val title = "${context.getString(R.string.notif_daily_title)} • ${dailyQuote.category.displayName}"
+        val formattedQuote = QuoteTextFormatter.format(dailyQuote.item.text)
 
         val openAppIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or
@@ -103,14 +104,18 @@ object DailyQuoteNotificationHelper {
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_app_logo)
             .setContentTitle(title)
-            .setContentText(QuoteTextFormatter.format(dailyQuote.item.text))
-            .setStyle(NotificationCompat.BigTextStyle().bigText(QuoteTextFormatter.format(dailyQuote.item.text)))
+            .setContentText(formattedQuote)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(formattedQuote))
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setContentIntent(contentPendingIntent)
             .setAutoCancel(true)
             .build()
 
-        NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
+        try {
+            NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
+        } catch (_: SecurityException) {
+            // Permission may have been revoked between check and notify
+        }
     }
 
     private fun buildAlarmPendingIntent(context: Context): PendingIntent {

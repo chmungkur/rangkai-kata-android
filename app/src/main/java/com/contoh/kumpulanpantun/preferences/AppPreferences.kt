@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.appcompat.app.AppCompatDelegate
 import com.contoh.kumpulanpantun.model.CardTheme
 import com.contoh.kumpulanpantun.model.CategoryType
+import com.contoh.kumpulanpantun.utils.ReadingHistoryStorage
 
 enum class ThemeMode(val nightMode: Int) {
     SYSTEM(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM),
@@ -29,7 +30,7 @@ enum class TextSizeOption(val textSizeSp: Float, val listTextSizeSp: Float) {
     }
 }
 
-class AppPreferences(context: Context) {
+class AppPreferences(context: Context) : ReadingHistoryStorage {
 
     private val prefs = context.applicationContext.getSharedPreferences(
         PREF_NAME,
@@ -92,22 +93,40 @@ class AppPreferences(context: Context) {
         return String.format(java.util.Locale.getDefault(), "%02d:%02d", getReminderHour(), getReminderMinute())
     }
 
-    fun getLastCategory(): CategoryType {
+    override fun getLastCategory(): CategoryType {
         return CategoryType.fromName(prefs.getString(KEY_LAST_CATEGORY, null))
     }
 
-    fun setLastCategory(category: CategoryType) {
+    override fun setLastCategory(category: CategoryType) {
         prefs.edit().putString(KEY_LAST_CATEGORY, category.name).apply()
     }
 
-    fun getLastQuoteId(category: CategoryType): Int {
+    override fun getLastQuoteId(category: CategoryType): Int {
         return prefs.getInt("${KEY_LAST_QUOTE_PREFIX}${category.name}", -1)
     }
 
-    fun setLastQuoteId(category: CategoryType, quoteId: Int) {
+    override fun setLastQuoteId(category: CategoryType, quoteId: Int) {
         if (quoteId > 0) {
             prefs.edit().putInt("${KEY_LAST_QUOTE_PREFIX}${category.name}", quoteId).apply()
         }
+    }
+
+    override fun getLastQuoteIndex(category: CategoryType): Int {
+        return prefs.getInt("${KEY_LAST_INDEX_PREFIX}${category.name}", -1)
+    }
+
+    override fun setLastQuoteIndex(category: CategoryType, index: Int) {
+        if (index >= 0) {
+            prefs.edit().putInt("${KEY_LAST_INDEX_PREFIX}${category.name}", index).apply()
+        }
+    }
+
+    fun isHomeGuideDismissed(): Boolean {
+        return prefs.getBoolean(KEY_HOME_GUIDE_DISMISSED, false)
+    }
+
+    fun setHomeGuideDismissed(dismissed: Boolean) {
+        prefs.edit().putBoolean(KEY_HOME_GUIDE_DISMISSED, dismissed).apply()
     }
 
     fun getAuthorWatermark(): String {
@@ -126,6 +145,30 @@ class AppPreferences(context: Context) {
         prefs.edit().putString(KEY_IMAGE_ASPECT_RATIO, name).apply()
     }
 
+    fun getStudioStyleName(): String {
+        return prefs.getString(KEY_STUDIO_STYLE, "ELEGANT") ?: "ELEGANT"
+    }
+
+    fun setStudioStyleName(name: String) {
+        prefs.edit().putString(KEY_STUDIO_STYLE, name).apply()
+    }
+
+    fun getStudioEffectsMask(): Int {
+        return prefs.getInt(KEY_STUDIO_EFFECTS_MASK, DEFAULT_STUDIO_EFFECTS_MASK)
+    }
+
+    fun setStudioEffectsMask(mask: Int) {
+        prefs.edit().putInt(KEY_STUDIO_EFFECTS_MASK, mask).apply()
+    }
+
+    fun getStudioEffectIntensity(): Int {
+        return prefs.getInt(KEY_STUDIO_INTENSITY, DEFAULT_STUDIO_INTENSITY).coerceIn(0, 100)
+    }
+
+    fun setStudioEffectIntensity(intensity: Int) {
+        prefs.edit().putInt(KEY_STUDIO_INTENSITY, intensity.coerceIn(0, 100)).apply()
+    }
+
     companion object {
         private const val PREF_NAME = "kumpulan_pantun_prefs"
         private const val KEY_THEME_MODE = "theme_mode"
@@ -138,7 +181,14 @@ class AppPreferences(context: Context) {
         private const val DEFAULT_REMINDER_MINUTE = 0
         private const val KEY_LAST_CATEGORY = "last_viewed_category"
         private const val KEY_LAST_QUOTE_PREFIX = "last_quote_id_"
+        private const val KEY_LAST_INDEX_PREFIX = "last_quote_index_"
+        private const val KEY_HOME_GUIDE_DISMISSED = "home_guide_dismissed"
         private const val KEY_AUTHOR_WATERMARK = "author_watermark"
         private const val KEY_IMAGE_ASPECT_RATIO = "image_aspect_ratio"
+        private const val KEY_STUDIO_STYLE = "studio_style"
+        private const val KEY_STUDIO_EFFECTS_MASK = "studio_effects_mask"
+        private const val KEY_STUDIO_INTENSITY = "studio_effect_intensity"
+        const val DEFAULT_STUDIO_EFFECTS_MASK = 0b11111
+        const val DEFAULT_STUDIO_INTENSITY = 65
     }
 }

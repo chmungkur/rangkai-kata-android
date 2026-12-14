@@ -16,75 +16,101 @@ class FavoriteManager(context: Context) {
 
     fun isFavorite(category: CategoryType, id: Int): Boolean {
         val targetKey = "${category.name}_$id"
-        return loadFavorites().any { it.uniqueKey() == targetKey }
+        synchronized(cacheLock) {
+            ensureCacheLoaded()
+            return cachedKeySet!!.contains(targetKey)
+        }
     }
 
     fun toggleFavorite(category: CategoryType, item: ContentItem): Boolean {
-        val currentList = loadFavorites().toMutableList()
-        val targetKey = "${category.name}_${item.id}"
-        val existingIndex = currentList.indexOfFirst { it.uniqueKey() == targetKey }
+        synchronized(cacheLock) {
+            val currentList = ensureCacheLoaded().toMutableList()
+            val targetKey = "${category.name}_${item.id}"
+            val existingIndex = currentList.indexOfFirst { it.uniqueKey() == targetKey }
 
-        return if (existingIndex >= 0) {
-            currentList.removeAt(existingIndex)
-            saveFavorites(currentList)
-            false
-        } else {
-            val newItem = FavoriteItem(
-                category = category,
-                id = item.id,
-                text = item.text,
-                savedAt = System.currentTimeMillis()
-            )
-            currentList.add(0, newItem)
-            saveFavorites(currentList)
-            true
+            return if (existingIndex >= 0) {
+                currentList.removeAt(existingIndex)
+                saveFavorites(currentList)
+                false
+            } else {
+                val newItem = FavoriteItem(
+                    category = category,
+                    id = item.id,
+                    text = item.text,
+                    savedAt = System.currentTimeMillis()
+                )
+                currentList.add(0, newItem)
+                saveFavorites(currentList)
+                true
+            }
         }
     }
 
     fun removeFavorite(category: CategoryType, id: Int) {
-        val currentList = loadFavorites().toMutableList()
-        val targetKey = "${category.name}_$id"
-        val removed = currentList.removeAll { it.uniqueKey() == targetKey }
-        if (removed) {
-            saveFavorites(currentList)
+        synchronized(cacheLock) {
+            val currentList = ensureCacheLoaded().toMutableList()
+            val targetKey = "${category.name}_$id"
+            val removed = currentList.removeAll { it.uniqueKey() == targetKey }
+            if (removed) {
+                saveFavorites(currentList)
+            }
         }
     }
 
     fun restoreFavorite(item: FavoriteItem) {
-        val currentList = loadFavorites().toMutableList()
-        val targetKey = item.uniqueKey()
-        if (currentList.none { it.uniqueKey() == targetKey }) {
-            currentList.add(0, item)
-            saveFavorites(currentList)
+        synchronized(cacheLock) {
+            val currentList = ensureCacheLoaded().toMutableList()
+            val targetKey = item.uniqueKey()
+            if (currentList.none { it.uniqueKey() == targetKey }) {
+                currentList.add(0, item)
+                saveFavorites(currentList)
+            }
         }
     }
 
     fun clearAllFavorites() {
-        prefs.edit().remove(KEY_FAVORITES_JSON).apply()
+        synchronized(cacheLock) {
+            cachedFavorites = emptyList()
+            cachedKeySet = emptySet()
+            prefs.edit().remove(KEY_FAVORITES_JSON).apply()
+        }
     }
 
     fun getAllFavorites(): List<FavoriteItem> {
-        return loadFavorites().sortedByDescending { it.savedAt }
+        synchronized(cacheLock) {
+            return ensureCacheLoaded().sortedByDescending { it.savedAt }
+        }
     }
 
     fun importFavorites(incoming: List<FavoriteItem>): Int {
         if (incoming.isEmpty()) return 0
-        val currentList = loadFavorites().toMutableList()
-        val existingKeys = currentList.map { it.uniqueKey() }.toMutableSet()
-        var addedCount = 0
+        synchronized(cacheLock) {
+            val currentList = ensureCacheLoaded().toMutableList()
+            val existingKeys = currentList.map { it.uniqueKey() }.toMutableSet()
+            var addedCount = 0
 
-        incoming.forEach { item ->
-            val key = item.uniqueKey()
-            if (item.id > 0 && item.text.isNotBlank() && existingKeys.add(key)) {
-                currentList.add(item)
-                addedCount++
+            incoming.forEach { item ->
+                val key = item.uniqueKey()
+                if (item.id > 0 && item.text.isNotBlank() && existingKeys.add(key)) {
+                    currentList.add(item)
+                    addedCount++
+                }
             }
-        }
 
-        if (addedCount > 0) {
-            saveFavorites(currentList)
+            if (addedCount > 0) {
+                saveFavorites(currentList)
+            }
+            return addedCount
         }
-        return addedCount
+    }
+
+    private fun ensureCacheLoaded(): List<FavoriteItem> {
+        val cached = cachedFavorites
+        if (cached != null) return cached
+        val loaded = loadFavorites()
+        cachedFavorites = loaded
+        cachedKeySet = loaded.mapTo(HashSet(loaded.size)) { it.uniqueKey() }
+        return loaded
     }
 
     private fun loadFavorites(): List<FavoriteItem> {
@@ -98,7 +124,7 @@ class FavoriteManager(context: Context) {
                 val id = obj.optInt(JSON_ID, -1)
                 val text = obj.optString(JSON_TEXT, "")
                 val savedAt = obj.optLong(JSON_SAVED_AT, 0L)
-                if (id > 0 && text.isNotEmpty()) {
+                if (id > 0 && text.isNotBlank()) {
                     result.add(
                         FavoriteItem(
                             category = category,
@@ -116,8 +142,12 @@ class FavoriteManager(context: Context) {
     }
 
     private fun saveFavorites(items: List<FavoriteItem>) {
+        val snapshot = items.toList()
+        cachedFavorites = snapshot
+        cachedKeySet = snapshot.mapTo(HashSet(snapshot.size)) { it.uniqueKey() }
+
         val jsonArray = JSONArray()
-        items.forEach { item ->
+        snapshot.forEach { item ->
             val obj = JSONObject().apply {
                 put(JSON_CATEGORY, item.category.name)
                 put(JSON_ID, item.id)
@@ -136,5 +166,11 @@ class FavoriteManager(context: Context) {
         private const val JSON_ID = "id"
         private const val JSON_TEXT = "text"
         private const val JSON_SAVED_AT = "saved_at"
+
+        private val cacheLock = Any()
+        @Volatile
+        private var cachedFavorites: List<FavoriteItem>? = null
+        @Volatile
+        private var cachedKeySet: Set<String>? = null
     }
 }

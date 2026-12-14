@@ -1,8 +1,13 @@
 package com.contoh.kumpulanpantun.ads
 
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.view.View
+import android.view.WindowInsets
 import android.widget.FrameLayout
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.Lifecycle
 import com.contoh.kumpulanpantun.R
 import com.google.android.gms.ads.AdListener
 import com.google.android.gms.ads.AdRequest
@@ -13,26 +18,36 @@ import com.google.android.gms.ads.MobileAds
 import com.google.android.ump.ConsentInformation
 import com.google.android.ump.ConsentRequestParameters
 import com.google.android.ump.UserMessagingPlatform
+import java.lang.ref.WeakReference
 import java.util.concurrent.atomic.AtomicBoolean
 
 class AdBannerHelper(
     private val activity: AppCompatActivity,
-    private val container: FrameLayout
+    private val container: FrameLayout,
+    private val onBannerVisibilityChanged: ((Boolean) -> Unit)? = null
 ) {
 
     private var adView: AdView? = null
+    @Volatile
     private var isDestroyed = false
+    @Volatile
+    private var isResumed = false
     private val isMobileAdsInitializeCalled = AtomicBoolean(false)
     private var consentInformation: ConsentInformation? = null
 
-    // Ubah menjadi true untuk mengaktifkan kembali Banner Ads.
+    private val refreshHandler = Handler(Looper.getMainLooper())
+    private val refreshRunnable = Runnable {
+        performScheduledRefresh()
+    }
+
+    // Ubah menjadi true untuk menonaktifkan sementara Banner Ads.
     private val isBannerTemporarilyDisabled = false
 
     fun initializeAndLoadBanner(
         onPrivacyStatusUpdated: (() -> Unit)? = null,
         onAdsReady: (() -> Unit)? = null
     ) {
-        container.visibility = View.GONE
+        setBannerContainerVisible(false)
 
         try {
             val consentInfo = UserMessagingPlatform.getConsentInformation(activity)
@@ -67,7 +82,7 @@ class AdBannerHelper(
                 initializeMobileAdsSdk(onAdsReady)
             }
         } catch (_: Exception) {
-            container.visibility = View.GONE
+            setBannerContainerVisible(false)
         }
     }
 
@@ -77,8 +92,11 @@ class AdBannerHelper(
     }
 
     fun showPrivacyOptionsForm(onDismissed: () -> Unit = {}) {
+        if (isDestroyed || activity.isFinishing || activity.isDestroyed) return
         UserMessagingPlatform.showPrivacyOptionsForm(activity) {
-            onDismissed()
+            if (!isDestroyed && !activity.isFinishing && !activity.isDestroyed) {
+                onDismissed()
+            }
         }
     }
 
@@ -87,25 +105,33 @@ class AdBannerHelper(
             return
         }
 
+        val appContext = activity.applicationContext
+        val activityRef = WeakReference(activity)
+
         Thread {
             try {
-                MobileAds.initialize(activity.applicationContext) {
-                    if (!isDestroyed && !activity.isFinishing && !activity.isDestroyed) {
-                        activity.runOnUiThread {
-                            loadAdaptiveBanner()
-                            onAdsReady?.invoke()
+                MobileAds.initialize(appContext) {
+                    val host = activityRef.get() ?: return@initialize
+                    if (!isDestroyed && !host.isFinishing && !host.isDestroyed) {
+                        host.runOnUiThread {
+                            if (!isDestroyed && !host.isFinishing && !host.isDestroyed) {
+                                loadAdaptiveBanner()
+                                onAdsReady?.invoke()
+                            }
                         }
                     }
                 }
             } catch (_: Exception) {
+                isMobileAdsInitializeCalled.set(false)
             }
         }.start()
     }
 
     private fun loadAdaptiveBanner() {
         if (isBannerTemporarilyDisabled) {
+            cancelScheduledRefresh()
             container.removeAllViews()
-            container.visibility = View.GONE
+            setBannerContainerVisible(false)
             return
         }
 
@@ -115,7 +141,6 @@ class AdBannerHelper(
             if (isDestroyed || activity.isFinishing || activity.isDestroyed) return@post
 
             try {
-                // TEMPAT PENGGANTIAN BANNER AD UNIT ID (diambil dari res/values/strings.xml)
                 val bannerUnitId = activity.getString(R.string.admob_banner_unit_id)
 
                 val bannerView = AdView(activity).apply {
@@ -124,51 +149,110 @@ class AdBannerHelper(
                     adListener = object : AdListener() {
                         override fun onAdLoaded() {
                             if (!isDestroyed) {
-                                container.visibility = View.VISIBLE
+                                setBannerContainerVisible(true)
+                                scheduleNextRefreshIfActive()
                             }
                         }
 
                         override fun onAdFailedToLoad(error: LoadAdError) {
-                            container.visibility = View.GONE
+                            if (!isDestroyed) {
+                                setBannerContainerVisible(false)
+                                scheduleNextRefreshIfActive()
+                            }
                         }
                     }
                 }
 
+                adView?.destroy()
                 container.removeAllViews()
                 container.addView(bannerView)
                 adView = bannerView
 
-                val adRequest = AdRequest.Builder().build()
-                bannerView.loadAd(adRequest)
+                bannerView.loadAd(AdRequest.Builder().build())
             } catch (_: Exception) {
-                container.visibility = View.GONE
+                setBannerContainerVisible(false)
             }
         }
     }
 
+    private fun scheduleNextRefreshIfActive() {
+        cancelScheduledRefresh()
+        if (isDestroyed || isBannerTemporarilyDisabled || !isResumed) return
+        if (!activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return
+        refreshHandler.postDelayed(refreshRunnable, BANNER_REFRESH_INTERVAL_MS)
+    }
+
+    private fun performScheduledRefresh() {
+        if (isDestroyed || isBannerTemporarilyDisabled || !isResumed) return
+        if (activity.isFinishing || activity.isDestroyed) return
+        if (!activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return
+
+        val activeBanner = adView ?: return
+        if (!container.isAttachedToWindow) {
+            scheduleNextRefreshIfActive()
+            return
+        }
+
+        try {
+            activeBanner.loadAd(AdRequest.Builder().build())
+        } catch (_: Exception) {
+            scheduleNextRefreshIfActive()
+        }
+    }
+
+    private fun cancelScheduledRefresh() {
+        refreshHandler.removeCallbacks(refreshRunnable)
+    }
+
+    private fun setBannerContainerVisible(visible: Boolean) {
+        val targetVisibility = if (visible) View.VISIBLE else View.GONE
+        if (container.visibility != targetVisibility) {
+            container.visibility = targetVisibility
+            onBannerVisibilityChanged?.invoke(visible)
+        }
+    }
+
     private fun calculateAdaptiveAdSize(): AdSize {
-        val displayMetrics = activity.resources.displayMetrics
+        val density = activity.resources.displayMetrics.density.coerceAtLeast(1f)
         val adWidthPixels = if (container.width > 0) {
             container.width.toFloat()
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val windowMetrics = activity.windowManager.currentWindowMetrics
+            val insets = windowMetrics.windowInsets.getInsetsIgnoringVisibility(
+                WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()
+            )
+            (windowMetrics.bounds.width() - insets.left - insets.right).toFloat()
         } else {
-            displayMetrics.widthPixels.toFloat()
+            activity.resources.displayMetrics.widthPixels.toFloat()
         }
-        val density = displayMetrics.density
         val adWidthDp = (adWidthPixels / density).toInt().coerceAtLeast(320)
         return AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(activity, adWidthDp)
     }
 
     fun pause() {
+        isResumed = false
+        cancelScheduledRefresh()
         adView?.pause()
     }
 
     fun resume() {
+        isResumed = true
         adView?.resume()
+        if (adView != null) {
+            scheduleNextRefreshIfActive()
+        }
     }
 
     fun destroy() {
         isDestroyed = true
+        isResumed = false
+        cancelScheduledRefresh()
         adView?.destroy()
         adView = null
+        container.removeAllViews()
+    }
+
+    companion object {
+        private const val BANNER_REFRESH_INTERVAL_MS = 60_000L
     }
 }

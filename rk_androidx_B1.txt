@@ -1,0 +1,6 @@
+androidx.graphics
+androidx.lifecycle
+androidx.loader
+androidx.navigationevent
+androidx.recyclerview
+androidx.savedstate
